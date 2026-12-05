@@ -68,7 +68,8 @@ function Showcase() {
         <h2 id="run-heading">Run the full console</h2>
         <p>Use the local simulator to try other scenarios, inspect the raw records, or bring your own Ollama model.</p>
         <div className="project-links"><a href={repo + '#run-the-simulator'}>Local setup</a>
-          <a href={repo + '/blob/main/docs/local-llm.md'}>Model setup and evaluation</a></div>
+          <a href={repo + '/blob/main/docs/local-llm.md'}>Local model setup</a>
+          <a href={repo + '/blob/main/docs/investigator-evaluation.md'}>Investigator evaluation results</a></div>
       </section>
     </main>
   </div>;
