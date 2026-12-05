@@ -164,3 +164,68 @@
   .reading-cells i { height: 12px; }
   .project-details dl { grid-template-columns: 1fr; gap: 10px; }
 }
+
+/* The release bench is a spatial scene. The diagram below is its instrumentation. */
+.showcase {
+  --ink: #f4f0ff;
+  --dim: #c0b8d4;
+  --line: #453c62;
+  --electric: #d6cbff;
+  background: radial-gradient(ellipse 62% 36rem at 69% 0%, #25203f, transparent 95%), #100e19;
+}
+.project-nav { border-color: #8d78b938; }
+.project-nav .project-mark { border-color: #a392d3; }
+.project-mark i { background: #cbb9ff; }
+.project-hero { position: relative; grid-template-columns: minmax(0,.83fr) minmax(0,1.17fr); gap: 0; min-height: 535px; padding-top: 14px; }
+.hero-copy { position: relative; z-index: 2; padding: 44px 0 32px; }
+.project-hero h1 { font-size: clamp(4.75rem, 8vw, 8rem); font-weight: 540; letter-spacing: -.091em; line-height: .88; }
+.hero-copy > p { max-width: 27rem; }
+.simulation-control { max-width: 28rem; border-color: #8d78b948; }
+.simulation-status h2 { color: #f3e7ff; }
+.shimmer-button { border-color: #a695d0; box-shadow: 0 4px 34px #b982ff23; }
+.shimmer-button:hover { border-color: #ede0ff; }
+.showcase .secondary { color: #e1d3fb; background: #221c35; border-color: #54466f; }
+.spatial-scene { position: relative; isolation: isolate; min-width: 0; margin: 0 -24px 4px -28px; display: flex; flex-direction: column; justify-content: center; }
+.spatial-render { position: relative; min-height: 400px; isolation: isolate; }
+.spatial-render canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 1; }
+.scene-halo {
+  pointer-events: none; position: absolute; inset: 3% -3% 0; z-index: -1;
+  background:
+    radial-gradient(ellipse at 57% 62%, #b89aee42, transparent 56%),
+    radial-gradient(ellipse at 44% 44%, #5756a64c, transparent 66%),
+    radial-gradient(circle at 63% 39%, #b1a0f298 0 1px, transparent 1.5px);
+  background-size: auto, auto, 37px 33px;
+  mask-image: radial-gradient(ellipse, #000 36%, transparent 76%);
+}
+.scene-orientation { position: absolute; right: 11px; top: 14px; display: flex; gap: 5px; z-index: 2; }
+.scene-orientation button { padding: 6px 9px; background: #1a1730d9; border-color: #574772; color: #e5dcff; font-size: .82rem; }
+.scene-orientation button[aria-pressed="true"] { background: #40325b; border-color: #ab9bcf; }
+.spatial-scene figcaption { display: flex; justify-content: space-between; gap: 10px; border-top: 1px solid #7966945c; padding: 11px 0; margin: 0 14px 0 22px; color: #cec1e5; font-size: .82rem; }
+.spatial-scene figcaption strong { color: #ece2ff; font-weight: 650; }
+.spatial-scene[data-step="2"] figcaption strong, .spatial-scene[data-step="3"] figcaption strong { color: #ffc39f; }
+.spatial-scene[data-step="4"] figcaption strong { color: #a4f7da; }
+.scene-fallback { position: absolute; inset: 0; display: flex; gap: 6%; align-items: center; justify-content: center; transform: perspective(560px) rotateX(22deg) rotateZ(-10deg); }
+.scene-fallback i { width: 21%; height: 42%; border: 1px solid #b5a2e5; border-radius: 12px; background: linear-gradient(140deg,#7771a0,#282448); box-shadow: 2px 12px 0 #221d38, 0 24px 60px #ba9eff55; }
+.spatial-scene[data-step="2"] .scene-fallback i:nth-child(2), .spatial-scene[data-step="3"] .scene-fallback i:nth-child(2) { border-color: #ffa777; }
+.spatial-scene[data-step="4"] .scene-fallback i:nth-child(2) { border-color: #83efd2; }
+.replay-progress { background: #1c172a; }
+.replay-progress [aria-current="step"] { background: #3a2c56; }
+.fleet-detail { margin-bottom: 16px; }
+.fleet-detail .fleet-panel { background: #1a1729; border-color: var(--line); box-shadow: none; }
+.fleet-detail .fleet-panel-head { border-color: var(--line); }
+.fleet-detail .fleet-map { min-height: 202px; max-width: 820px; width: 100%; margin: 0 auto; background-color: transparent; padding-top: 18px; padding-bottom: 18px; gap: 36px; }
+.readout, .public-evidence { background: #1b172a; }
+.readout .saved-investigation { background: #2a2140; border-color: #b9a4ea; }
+@media (max-width: 970px) {
+  .spatial-render { min-height: 345px; }
+  .project-hero h1 { font-size: clamp(4.2rem, 9vw, 6rem); }
+}
+@media (max-width: 730px) {
+  .project-hero { min-height: 0; grid-template-columns: 1fr; gap: 4px; padding-top: 14px; }
+  .hero-copy { padding: 20px 0 6px; }
+  .project-hero h1 { font-size: clamp(4.0rem, 13vw, 6.5rem); }
+  .spatial-scene { margin: 0 -7px 0; }
+  .spatial-render { min-height: clamp(245px, 62vw, 350px); }
+  .spatial-scene figcaption { margin-inline: 10px; }
+  .scene-orientation { right: 8px; top: 7px; }
+}

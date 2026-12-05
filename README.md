@@ -122,8 +122,8 @@ host replay and simulated serial tests.
 [Open the public interactive demo](https://fleet-release-console.vercel.app/).
 
 With the frontend running, open [the browser-only replay](http://127.0.0.1:5173/project.html).
-It uses synthetic records to walk through a canary regression, evidence review,
-rollback, and recovery. It works without the API or local model. The regular
+An interactive Three.js bench shows how the canary moves through update and rollback.
+The replay uses synthetic records for the regression, evidence review, and recovery. It works without the API or local model. The regular
 console uses the same comparison and timeline components with live rollout
 records.
 

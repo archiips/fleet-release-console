@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { IncidentEvidence } from '../IncidentEvidence';
 import { DeadlinePlot } from './DeadlinePlot';
+import { FleetScene } from './FleetScene';
 import { FleetTopology } from './FleetTopology';
 import { ShimmerButton } from './magic-ui/shimmer-button';
 import { commands, events, initialRollout, savedReport } from './trace';
@@ -43,21 +44,21 @@ function Showcase() {
 
       <section id="demo" className="project-hero" aria-labelledby="hero-title">
         <div className="hero-copy">
-          <h1 id="hero-title">One device first.</h1>
+          <h1 id="hero-title">A release<br />in motion.</h1>
           <p>Ship a configuration to one device. If it misses deadlines, stop the release, inspect the evidence, and roll it back.</p>
           <div className="simulation-control">
             <div className="simulation-status" aria-live="polite">
               <h2>{chapter.label}</h2><p>{chapter.detail}</p>
             </div>
             <div className="play-actions">
-              <ShimmerButton type="button" shimmerColor="#a4e8ff" background="#0d3559"
+              <ShimmerButton type="button" shimmerColor="#dec6ff" background="#49356e"
                 shimmerDuration="2.2s" onClick={() => setStep(step === 4 ? 0 : step + 1)}>{chapter.action}</ShimmerButton>
               {step > 0 && step < 4 && <button type="button" className="secondary"
                 onClick={() => setStep(0)}>Reset</button>}
             </div>
           </div>
         </div>
-        <FleetTopology step={step} />
+        <FleetScene step={step} />
       </section>
 
       <ol className="replay-progress" aria-label="Replay stages">
@@ -65,6 +66,8 @@ function Showcase() {
           aria-current={step === index + 1 ? 'step' : undefined}
           data-complete={index + 1 <= step}><span>{index + 1}</span>{stage}</li>)}
       </ol>
+
+      <div className="fleet-detail"><FleetTopology step={step} /></div>
 
       <div className="readout">
         <DeadlinePlot records={visibleEvents} />
