@@ -1,0 +1,114 @@
+[
+  {
+    "id": "46bf6479ce6a7c33",
+    "type": "tab",
+    "label": "Virtual canary controls"
+  },
+  {
+    "id": "836dcd4aadf720de",
+    "type": "http request",
+    "z": "46bf6479ce6a7c33",
+    "name": "Send command to virtual pico-01",
+    "method": "POST",
+    "ret": "obj",
+    "url": "http://127.0.0.1:8000/api/simulator/devices/pico-01",
+    "headers": [],
+    "x": 400,
+    "y": 120,
+    "wires": [
+      [
+        "ac12ec9a70023941"
+      ]
+    ]
+  },
+  {
+    "id": "ac12ec9a70023941",
+    "type": "debug",
+    "z": "46bf6479ce6a7c33",
+    "name": "HTTP result and device state",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "true",
+    "targetType": "full",
+    "x": 690,
+    "y": 120,
+    "wires": []
+  },
+  {
+    "id": "81da49beafe01900",
+    "type": "inject",
+    "z": "46bf6479ce6a7c33",
+    "name": "Delay acknowledgment for three seconds",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": "",
+    "payload": "{\"action\": \"delay_ack\"}",
+    "payloadType": "json",
+    "x": 135,
+    "y": 60,
+    "wires": [
+      [
+        "836dcd4aadf720de"
+      ]
+    ]
+  },
+  {
+    "id": "81da49beafe01901",
+    "type": "inject",
+    "z": "46bf6479ce6a7c33",
+    "name": "Disconnect virtual canary",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": "",
+    "payload": "{\"action\": \"disconnect\"}",
+    "payloadType": "json",
+    "x": 135,
+    "y": 120,
+    "wires": [
+      [
+        "836dcd4aadf720de"
+      ]
+    ]
+  },
+  {
+    "id": "81da49beafe01902",
+    "type": "inject",
+    "z": "46bf6479ce6a7c33",
+    "name": "Reconnect virtual canary",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": "",
+    "payload": "{\"action\": \"reconnect\"}",
+    "payloadType": "json",
+    "x": 135,
+    "y": 180,
+    "wires": [
+      [
+        "836dcd4aadf720de"
+      ]
+    ]
+  }
+]
