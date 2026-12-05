@@ -119,6 +119,8 @@ host replay and simulated serial tests.
 
 ## Project showcase
 
+[Open the public interactive demo](https://fleet-release-console.vercel.app/).
+
 With the frontend running, open [the browser-only replay](http://127.0.0.1:5173/project.html).
 It uses synthetic records to walk through a canary regression, evidence review,
 rollback, and recovery. It works without the API or local model. The regular
@@ -129,3 +131,8 @@ records.
 `web/dist`. The root Vercel configuration deploys that entrypoint. See the
 [model evaluation report](docs/investigator-evaluation.md) for the expanded
 synthetic comparison and how to reproduce it.
+
+The current Vercel project was deployed with the CLI. To update it from a linked
+checkout, run `npx vercel deploy --prod` from the repository root. Automatic
+deployment on GitHub push depends on connecting this repository in the Vercel
+project's Git settings.
