@@ -37,7 +37,7 @@ export const events: Evidence[] = [
 ];
 
 export const savedReport = {
-  explanation: 'The canary missed 8 of 20 deadlines. The baseline missed none. The 40-percentage-point increase exceeded the 10-point limit, so the rollout paused.',
-  next: 'Compare the two configuration versions and inspect where the extra wait was introduced.',
+  explanation: 'The device with the new settings finished 8 of its 20 readings late. The device with the old settings finished all 20 on time. The difference was large enough to stop the release.',
+  next: 'Compare the old and new settings to find where the device started waiting longer.',
   citations: ['baseline-reading', 'candidate-reading'],
 };

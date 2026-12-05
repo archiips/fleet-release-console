@@ -7,37 +7,39 @@ test('visitor completes a simulated release and opens cited evidence', async ({ 
     return route.abort();
   });
   await page.goto('/project.html');
-  await expect(page.getByText('Simulation replay', { exact: true })).toBeVisible();
-  const start = page.getByRole('button', { name: 'Run simulated rollout' });
+  await expect(page.getByText('All devices on old settings', { exact: true })).toBeVisible();
+  const start = page.getByRole('button', { name: 'Send the update to one device' });
   await expect(start).toBeInViewport();
+  await start.press('Enter');
+  await expect(page.getByRole('region', { name: 'How the devices did' })).toHaveCount(0);
+  await page.getByText('View device details and raw records', {exact: true}).press('Enter');
   const topology = page.getByRole('region', { name: 'Fleet topology' });
   const canary = topology.getByRole('button', { name: /Canary/ });
   const target = topology.getByRole('button', { name: /Target/ });
   await target.press('Enter');
   await expect(target).toHaveAttribute('aria-pressed', 'true');
   await expect(topology.getByText('Waits for the canary', { exact: false })).toBeVisible();
-  await start.press('Enter');
   await expect(page.locator('.spatial-scene')).toHaveAttribute('data-step', '1');
   await expect(canary).toContainText('v2');
   await expect(target).toContainText('v1');
-  await page.getByRole('button', { name: 'Review canary results' }).press('Enter');
+  await page.getByRole('button', { name: 'Run the same test on both devices' }).press('Enter');
   await expect(page.getByText('40% · 8 of 20')).toBeVisible();
   await expect(page.locator('.spatial-scene')).toHaveAttribute('data-step', '2');
   await expect(target).toContainText('Protected');
-  const matrix = page.getByRole('region', { name: 'Deadline miss matrix' });
+  const matrix = page.getByRole('region', { name: 'How the devices did' });
   await expect(matrix.locator('[data-missed="true"]')).toHaveCount(8);
-  await page.getByRole('button', { name: 'Open saved investigation' }).press('Enter');
+  await page.getByRole('button', { name: 'See why it stopped' }).press('Enter');
   await page.getByRole('button', { name: /Candidate measurement/ }).press('Enter');
   await expect(page.getByText(/"late": 8/)).toBeVisible();
-  await page.getByRole('button', { name: 'Approve simulated rollback' }).press('Enter');
-  await expect(page.getByRole('heading', { name: 'Recovery verified', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Restore the old settings' }).press('Enter');
+  await expect(page.getByRole('heading', { name: 'The device is working again', exact: true })).toBeVisible();
   await expect(canary).toContainText('v1');
   await expect(canary).toContainText('Restored');
   await expect(page.locator('.spatial-scene')).toHaveAttribute('data-step', '4');
-  await expect(matrix.getByText('0 / 20 missed')).toHaveCount(2);
+  await expect(matrix.getByText('0 of 20 late')).toHaveCount(2);
   await expect(page.getByRole('button', { name: /Recovery measurement/ })).toBeVisible();
-  await page.getByRole('button', { name: 'Replay from start' }).press('Enter');
-  await expect(page.getByRole('button', { name: 'Run simulated rollout' })).toBeVisible();
+  await page.getByRole('button', { name: 'Start over' }).press('Enter');
+  await expect(page.getByRole('button', { name: 'Send the update to one device' })).toBeVisible();
   expect(external).toEqual([]);
 });
 
@@ -56,11 +58,11 @@ test('live operations view charts the measured pause and verified recovery', asy
 test('mobile replay fits the viewport and can start by keyboard', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/project.html#demo');
-  const start = page.getByRole('button', { name: 'Run simulated rollout' });
+  const start = page.getByRole('button', { name: 'Send the update to one device' });
   await expect(start).toBeInViewport();
   await start.focus();
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('heading', { name: 'Canary updated' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'The first device got the update' })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 });
 
@@ -78,9 +80,9 @@ test('browser without WebGL can complete the replay', async ({ page }) => {
   await page.goto('/project.html');
   const scene = page.locator('.spatial-scene');
   await expect(scene).toHaveAttribute('data-renderer', 'schematic');
-  for (const label of ['Run simulated rollout', 'Review canary results', 'Open saved investigation', 'Approve simulated rollback']) {
+  for (const label of ['Send the update to one device', 'Run the same test on both devices', 'See why it stopped', 'Restore the old settings']) {
     await page.getByRole('button', { name: label, exact: true }).press('Enter');
   }
   await expect(scene).toHaveAttribute('data-step', '4');
-  await expect(scene.getByText('Canary restored to v1')).toBeVisible();
+  await expect(scene.getByText('Old settings restored on the middle device')).toBeVisible();
 });

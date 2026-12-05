@@ -229,3 +229,13 @@
   .spatial-scene figcaption { margin-inline: 10px; }
   .scene-orientation { right: 8px; top: 7px; }
 }
+
+.showcase .technical-evidence { margin-top: 17px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 10px; }
+.showcase .technical-evidence > summary { color: var(--electric); font-weight: 650; }
+.showcase .technical-evidence > .fleet-detail { margin: 12px 0 0; }
+.showcase .readout[data-investigation="false"] { grid-template-columns: 1fr; }
+.showcase .reading-row { grid-template-columns: minmax(78px, 104px) minmax(0, 1fr) minmax(80px, 98px); }
+@media (max-width: 580px) {
+  .showcase .reading-row { grid-template-columns: 78px minmax(0,1fr) 74px; }
+  .showcase .replay-progress li { flex-wrap: wrap; }
+}

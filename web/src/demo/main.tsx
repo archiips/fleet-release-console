@@ -13,13 +13,13 @@ import './showcase.css';
 
 const repo = 'https://github.com/archiips/fleet-release-console';
 const chapters = [
-  { label: 'Ready for rollout', detail: 'All three virtual devices are on v1.', action: 'Run simulated rollout' },
-  { label: 'Canary updated', detail: 'Only the canary received v2. The other devices are still on v1.', action: 'Review canary results' },
-  { label: 'Rollout paused', detail: 'Eight misses out of 20. The update stopped at the canary.', action: 'Open saved investigation' },
-  { label: 'Incident investigated', detail: 'Open a cited measurement in the timeline to inspect the original values.', action: 'Approve simulated rollback' },
-  { label: 'Recovery verified', detail: 'The canary confirmed v1 and a fresh window recorded zero misses.', action: 'Replay from start' },
+  { label: 'All three devices are working', detail: 'Try the new settings on one device first. Keep the other two on the old settings.', action: 'Send the update to one device' },
+  { label: 'The first device got the update', detail: 'It confirmed the new settings. Now give it and a device on the old settings the same 20 readings to process.', action: 'Run the same test on both devices' },
+  { label: 'The server stopped the update', detail: 'The old settings handled every reading on time. The new settings finished eight readings late, so the third device stayed on the old settings.', action: 'See why it stopped' },
+  { label: 'The update made the device slower', detail: 'The server paused the release. The AI summary explains the numbers, and you decide whether to undo the update.', action: 'Restore the old settings' },
+  { label: 'The device is working again', detail: 'It confirmed the old settings and handled all 20 readings on time in a new test.', action: 'Start over' },
 ];
-const stages = ['Deploy', 'Compare', 'Investigate', 'Recover'];
+const stages = ['Try the update', 'Test both devices', 'Review the result', 'Undo the update'];
 
 function Showcase() {
   const [step, setStep] = useState(0);
@@ -44,8 +44,8 @@ function Showcase() {
 
       <section id="demo" className="project-hero" aria-labelledby="hero-title">
         <div className="hero-copy">
-          <h1 id="hero-title">A release<br />in motion.</h1>
-          <p>Ship a configuration to one device. If it misses deadlines, stop the release, inspect the evidence, and roll it back.</p>
+          <h1 id="hero-title">Try an update<br />on one device.</h1>
+          <p>See how a fleet can catch a slow update before it reaches every device.</p>
           <div className="simulation-control">
             <div className="simulation-status" aria-live="polite">
               <h2>{chapter.label}</h2><p>{chapter.detail}</p>
@@ -67,26 +67,24 @@ function Showcase() {
           data-complete={index + 1 <= step}><span>{index + 1}</span>{stage}</li>)}
       </ol>
 
-      <div className="fleet-detail"><FleetTopology step={step} /></div>
-
-      <div className="readout">
+      {step >= 2 && <div className="readout" data-investigation={step === 3}>
         <DeadlinePlot records={visibleEvents} />
-        <section className="readout-side" aria-labelledby="decision-title">
-          <h2 id="decision-title">Release decision</h2>
-          {step < 2 && <><strong>Awaiting comparison</strong><p>Once the canary and baseline report their measurements, the rollout service checks the change against its deadline-miss limit.</p></>}
-          {(step === 2 || step === 3) && <><strong>Promotion blocked</strong><p>The canary missed 40% of its deadlines. That is 40 percentage points above the baseline and exceeds the 10-point limit.</p></>}
-          {step === 4 && <><strong>Rollback confirmed</strong><p>A new measurement window verified recovery on v1. The rest of the fleet never received the candidate.</p></>}
-          {step >= 3 && <aside className="saved-investigation">
-            <h3>Saved investigation example</h3><p>{savedReport.explanation}</p>
-            <p><strong>Next check</strong> {savedReport.next}</p>
-          </aside>}
-        </section>
-      </div>
-
-      {step > 0 && <div className="public-evidence">
-        <IncidentEvidence rollout={rollout} commands={visibleCommands}
-          events={visibleEvents} citations={step >= 3 ? savedReport.citations : []} />
+        {step === 3 && <section className="readout-side" aria-labelledby="decision-title">
+          <h2 id="decision-title">What the AI saw</h2>
+          <p>{savedReport.explanation}</p>
+          <p><strong>Suggested next step</strong> {savedReport.next}</p>
+          <p>This is a saved example from the simulation.</p>
+        </section>}
       </div>}
+
+      {step > 0 && <details className="technical-evidence">
+        <summary>View device details and raw records</summary>
+        <div className="fleet-detail"><FleetTopology step={step} /></div>
+        <div className="public-evidence">
+          <IncidentEvidence rollout={rollout} commands={visibleCommands}
+            events={visibleEvents} citations={step >= 3 ? savedReport.citations : []} />
+        </div>
+      </details>}
       <p className="demo-note">The replay uses synthetic readings and a saved report. It runs entirely in your browser.</p>
 
       <section className="project-details" id="system" aria-labelledby="how-heading">

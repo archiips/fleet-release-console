@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import type { SceneView, createFleetScene } from './fleet-scene';
 
-const statuses = ['Standing by', 'Canary on v2', 'Release paused', 'Evidence reviewed', 'Canary restored to v1'];
+const statuses = ['All devices on old settings', 'Update applied to the middle device',
+  'Orange shows the late readings', 'Eight readings finished late on the new settings', 'Old settings restored on the middle device'];
 
 export function FleetScene({ step }: { step: number }) {
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -42,6 +43,6 @@ export function FleetScene({ step }: { step: number }) {
         </>}
       </div>
     </div>
-    <figcaption><span>Simulated release bench · Baseline / Canary / Target</span><strong>{statuses[step]}</strong></figcaption>
+    <figcaption><span>Left: old settings · Middle: test device · Right: waiting</span><strong>{statuses[step]}</strong></figcaption>
   </figure>;
 }

@@ -4,6 +4,7 @@ import {
   OrthographicCamera, PointLight, Scene, SphereGeometry, TubeGeometry, Vector3,
   WebGLRenderer, type Material,
 } from 'three';
+import { events } from './trace';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 export type SceneView = 'perspective' | 'overhead';
@@ -107,6 +108,26 @@ export function createFleetScene(canvas: HTMLCanvasElement) {
   const pulse = new Mesh(new SphereGeometry(.087, 12, 12), new MeshBasicMaterial({ color: blue }));
   pulse.visible = false;
   assembly.add(pulse);
+  // Use aggregate outcomes. The replay does not specify individual completion order.
+  const tokenGeometry = new SphereGeometry(.065, 8, 8);
+  const onTime = new MeshBasicMaterial({ color: '#9eeaff' });
+  const late = new MeshBasicMaterial({ color: amber });
+  const restored = new MeshBasicMaterial({ color: mint });
+  const readingTokens = [0, 1].map(index => {
+    const record = events.find(event => event.event_id === (index === 0 ? 'baseline-reading' : 'candidate-reading'));
+    return Array.from({ length: record?.scheduled ?? 0 }, (_, reading) => {
+      const token = new Mesh(tokenGeometry, onTime);
+      token.visible = false;
+      assembly.add(token);
+      const destination = new Vector3(
+        boards[index].group.position.x + ((reading % 5) - 2) * .21,
+        .73,
+        boards[index].group.position.z + (Math.floor(reading / 5) - 1.5) * .25,
+      );
+      return { token, destination, isLate: reading < (record?.late ?? 0) };
+    });
+  });
+  const tokenStart = new Vector3(0, .62, -1.45);
   const emphasis = new Mesh(new CylinderGeometry(.045, .045, .14, 12),
     new MeshBasicMaterial({ color: '#bec8ff' }));
   emphasis.position.set(0, .43, -.48);
@@ -132,10 +153,22 @@ export function createFleetScene(canvas: HTMLCanvasElement) {
     assembly.rotation.y += (desiredY - assembly.rotation.y) * soften;
     const lift = step === 1 || step === 2 || step === 3 ? .19 : .045;
     boards[1].group.position.y += (lift - boards[1].group.position.y) * soften;
-    pulse.visible = motion && progress < 1 && (step === 1 || step === 2 || step === 4);
+    pulse.visible = motion && progress < 1 && step === 1;
     if (pulse.visible) {
-      pulse.position.copy(links[1].curve.getPointAt(step === 2 ? 1 - progress : progress));
+      pulse.position.copy(links[1].curve.getPointAt(progress));
     }
+    readingTokens.forEach((tokens, boardIndex) => {
+      tokens.forEach(({ token, destination, isLate }, index) => {
+        token.visible = step >= 2;
+        if (!token.visible) return;
+        const travel = motion && (step === 2 || step === 4)
+          ? Math.min(1, Math.max(0, (progress - index * .013) / .72))
+          : 1;
+        token.position.lerpVectors(tokenStart, destination, travel);
+        token.position.y += Math.sin(travel * Math.PI) * .48;
+        token.material = step === 4 ? (boardIndex === 1 ? restored : onTime) : isLate ? late : onTime;
+      });
+    });
     renderer.render(scene, camera);
   }
 
@@ -201,13 +234,15 @@ export function createFleetScene(canvas: HTMLCanvasElement) {
       active = false;
       cancelAnimationFrame(frame);
       observer.disconnect();
-      const materials = new Set<Material>();
+      const materials = new Set<Material>([onTime, late, restored]);
+      const geometries = new Set<Mesh["geometry"]>();
       scene.traverse(object => {
         if (object instanceof Mesh) {
-          object.geometry.dispose();
+          geometries.add(object.geometry);
           if (!Array.isArray(object.material)) materials.add(object.material);
         }
       });
+      geometries.forEach(geometry => geometry.dispose());
       materials.forEach(surface => surface.dispose());
       renderer.dispose();
     },
