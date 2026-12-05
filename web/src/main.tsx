@@ -1,18 +1,18 @@
 import { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { IncidentEvidence, type Dispatch, type Evidence } from './IncidentEvidence';
 import './styles.css';
 
 type Device = { id: string; kind: string; confirmed_version: string; requested_version: string | null; simulation?: { offline?: boolean } };
 type Rollout = {
   id: string; status: string; reason: string | null; version: string;
-  baseline: string; canary: string; recovery_reason?: string; investigation?: Investigation;
+  baseline: string; canary: string; started_at: number; paused_at?: number; recovered_at?: number; recovery_reason?: string; investigation?: Investigation;
 };
-type Evidence = { event_id: string; device_id: string; kind: string; accepted: boolean; run_id?: string };
 type Fleet = {
   active: Rollout | null;
   transport?: string;
   devices: Record<string, Device>;
-  commands: { rollout_id: string; operation_id: string }[];
+  commands: Dispatch[];
   events: (Evidence & { operation_id?: string })[];
 };
 
@@ -57,6 +57,7 @@ function App() {
   const [scenario, setScenario] = useState('healthy');
   const [submitting, setSubmitting] = useState(false);
   const [investigating, setInvestigating] = useState(false);
+  const [selectedEvidence, setSelectedEvidence] = useState<{ rolloutId: string; id: string }>();
   const [investigation, setInvestigation] = useState<{ id: string; result: Investigation }>();
   useEffect(() => {
     let disposed = false;
@@ -77,7 +78,8 @@ function App() {
 
   const rollout = fleet?.active;
   const busy = !!rollout && ['canary', 'observing', 'promoting', 'rolling_back', 'verifying_recovery'].includes(rollout.status);
-  const operations = new Set(fleet?.commands.filter(command => command.rollout_id === rollout?.id).map(command => command.operation_id));
+  const commands = fleet?.commands.filter(command => command.rollout_id === rollout?.id) ?? [];
+  const operations = new Set(commands.map(command => command.operation_id));
   const evidence = fleet?.events.filter(event => event.operation_id && operations.has(event.operation_id)) ?? [];
   const report = investigation?.id === rollout?.id ? investigation?.result : rollout?.investigation;
   const canRollback = rollout?.status === 'paused' && rollout.reason === 'deadline_regression';
@@ -120,6 +122,7 @@ function App() {
       <header>
         <p className="eyebrow">RELEASE OPERATIONS</p>
         <h1>Fleet Release Console</h1>
+        <p><a href="./project.html">Project overview and demo</a></p>
         <p>Stage configuration changes and compare a virtual canary with the baseline.
           {fleet?.transport === 'mqtt' && ' Device messages use local MQTT.'}</p>
       </header>
@@ -159,12 +162,9 @@ function App() {
           <p>{report.report.explanation}</p>
           <p><strong>Next check</strong> {report.report.next_check}</p>
           <ul>{report.report.evidence_ids.map((id, index) => (
-            <li key={`${id}:${index}`}>{evidence.some(event => event.event_id === id)
-              ? <a href={`#evidence-${id}`} onClick={() => {
-                  const item = document.getElementById(`evidence-${id}`);
-                  if (item instanceof HTMLDetailsElement) item.open = true;
-                }}>{id}</a>
-              : <span>Command {id}</span>}</li>
+            <li key={`${id}:${index}`}><a href="#timeline-title" onClick={() => {
+              if (rollout) setSelectedEvidence({ rolloutId: rollout.id, id });
+            }}>{evidence.find(event => event.event_id === id)?.device_id ?? 'Command'} evidence {id.slice(0, 8)}</a></li>
           ))}</ul>
         </>}
       </section>}
@@ -183,6 +183,14 @@ function App() {
           </table>
         </div>
       </section>
+      {rollout && <div className="panel">
+        <IncidentEvidence key={rollout.id} rollout={rollout} commands={commands}
+          events={evidence} citations={report?.report?.evidence_ids}
+          selection={{
+            id: selectedEvidence?.rolloutId === rollout.id ? selectedEvidence.id : undefined,
+            select: id => setSelectedEvidence(id ? { rolloutId: rollout.id, id } : undefined),
+          }} />
+      </div>}
       {rollout && <section className="panel" aria-labelledby="evidence-title">
         <h2 id="evidence-title">Rollout evidence</h2>
         {evidence.length === 0 ? <p>No device events for this rollout yet.</p> : (

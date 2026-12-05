@@ -116,3 +116,16 @@ frontend first so Playwright can launch its own servers.
 
 See [device workload and USB adapter checks](firmware/README.md) for the C++
 host replay and simulated serial tests.
+
+## Project showcase
+
+With the frontend running, open [the browser-only replay](http://127.0.0.1:5173/project.html).
+It uses synthetic records to walk through a canary regression, evidence review,
+rollback, and recovery. It works without the API or local model. The regular
+console uses the same comparison and timeline components with live rollout
+records.
+
+`npm --prefix web run build:showcase` produces the static deployment in
+`web/dist`. The root Vercel configuration deploys that entrypoint. See the
+[model evaluation report](docs/investigator-evaluation.md) for the expanded
+synthetic comparison and how to reproduce it.

@@ -147,8 +147,8 @@ class Rollouts:
         state["events"].append({**event, "accepted": accepted, "received_at": now})
 
     @staticmethod
-    def _pause(rollout, reason):
-        rollout.update(status="paused", reason=reason)
+    def _pause(rollout, reason, now):
+        rollout.update(status="paused", reason=reason, paused_at=now)
 
     def tick(self, now, *, simulate=True):
         with self.storage.update() as state:
@@ -164,7 +164,7 @@ class Rollouts:
                     if status == "rolling_back":
                         rollout.update(status="rollback_failed", recovery_reason="rollback_ack_timeout")
                     else:
-                        self._pause(rollout, "ack_timeout" if status == "canary" else "target_ack_timeout")
+                        self._pause(rollout, "ack_timeout" if status == "canary" else "target_ack_timeout", now)
                 elif simulate:
                     event = simulator.response(command, rollout, now, state["devices"])
                     if event:
@@ -197,9 +197,9 @@ class Rollouts:
                 if recovery:
                     rollout.update(status="rollback_failed", recovery_reason="recovery_regression")
                 else:
-                    self._pause(rollout, "deadline_regression")
+                    self._pause(rollout, "deadline_regression", now)
             elif recovery:
-                rollout["status"] = "recovered"
+                rollout.update(status="recovered", recovered_at=now)
             else:
                 rollout["status"] = "promoting"
                 self._dispatch(state, "pico-02", now)
@@ -207,4 +207,4 @@ class Rollouts:
             if recovery:
                 rollout.update(status="rollback_failed", recovery_reason="insufficient_recovery_evidence")
             else:
-                self._pause(rollout, "insufficient_evidence")
+                self._pause(rollout, "insufficient_evidence", now)

@@ -1,0 +1,17 @@
+.git
+.github
+.venv
+**/.venv
+**/node_modules
+**/dist
+**/.env*
+**/*.sqlite*
+**/*.pem
+**/*.key
+backend
+build
+docs
+firmware
+infra
+web/test-results
+web/playwright-report

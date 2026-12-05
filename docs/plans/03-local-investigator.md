@@ -40,3 +40,10 @@ regression explanation used “40% increase” for a change of 40 percentage poi
 Schema and citation validation establish record membership. Free-text accuracy
 still needs evaluation. Live read-only tool calls and the full evaluation gate
 remain pending.
+
+### Extended synthetic comparison
+
+The [evaluation report](../investigator-evaluation.md) documents six cases,
+including a short window, mismatched windows, and a stale acknowledgment. It
+separates validated cause categories from manual review of explanation claims.
+The broader held-out evaluation, including live physical incidents, remains open.

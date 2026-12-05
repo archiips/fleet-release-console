@@ -44,5 +44,5 @@ test('regression can be investigated and rolled back with the model unavailable'
   await page.getByRole('button', { name: 'Approve canary rollback' }).click();
   await expect(page.getByRole('heading', { name: 'Recovery verified' })).toBeVisible();
   await expect(canary).toHaveText(prior);
-  await expect(page.getByText('Recovery measurement', { exact: false })).toHaveCount(2);
+  await expect(page.locator('#evidence-title + ul summary').filter({ hasText: 'Recovery measurement' })).toHaveCount(2);
 });

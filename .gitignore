@@ -17,3 +17,5 @@ playwright-report/
 *.sqlite3-*
 
 /build/
+
+.vercel/

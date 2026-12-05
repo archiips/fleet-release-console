@@ -1,0 +1,41 @@
+.showcase {
+  min-height: 100vh;
+  background: #e9eff7;
+  color: #162941;
+  font-family: "Avenir Next", "Segoe UI", sans-serif;
+}
+.showcase main { max-width: 1120px; padding: 0 28px 64px; }
+.showcase p { color: #384e64; }
+.project-nav { display: flex; justify-content: space-between; align-items: center; gap: 16px; border-bottom: 1px solid #adbdce; padding: 21px 0; }
+.project-nav a, .project-links a { color: #163f6b; text-underline-offset: 4px; }
+.project-nav .project-name { color: #162941; font-weight: 750; text-decoration: none; }
+.project-hero { padding: 66px 0 46px; max-width: 810px; }
+.project-hero h1 { font-size: clamp(2.6rem, 7vw, 5.55rem); line-height: .99; }
+.project-hero p { max-width: 43rem; font-size: 1.15rem; }
+.demo-link { display: inline-block; margin-top: 14px; color: #163f6b; font-weight: 700; text-underline-offset: 4px; }
+.demo-panel { background: #fff; border: 1px solid #91a8be; border-top: 4px solid #31577e; border-radius: 10px; padding: clamp(18px, 3vw, 32px); }
+.demo-header, .demo-status { display: flex; gap: 16px; justify-content: space-between; align-items: center; flex-wrap: wrap; }
+.demo-header { border-bottom: 1px solid #c6d4df; padding-bottom: 14px; }
+.demo-header h2, .project-details h2 { font-size: 1.45rem; }
+.demo-status { padding: 20px 0; }
+.demo-status h3, .saved-investigation h3 { margin: 0; }
+.demo-status h3 { font-size: 1.3rem; }
+.demo-panel button:not(.evidence-control) { background: #234f80; border-color: #234f80; }
+.demo-panel button.secondary:not(.evidence-control) { background: #fff; color: #234f80; }
+.demo-panel button:hover { filter: brightness(.94); }
+.demo-panel .incident-evidence { border-top: 1px solid #c6d4df; padding-top: 20px; margin-top: 14px; }
+.saved-investigation { border-left: 3px solid #315e91; background: #eef4fb; padding: 14px 16px; }
+.demo-note { padding-top: 16px; }
+.project-details { border-top: 1px solid #adbdce; margin-top: 30px; padding-top: 18px; }
+.project-details dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+.project-details dt { font-weight: 750; }
+.project-details dd { margin: 6px 0; line-height: 1.6; }
+.project-links { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 10px; }
+.demo-status, .saved-investigation { animation: settle 180ms ease-out; }
+@keyframes settle { from { opacity: .8; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .demo-status, .saved-investigation { animation: none; } }
+@media (max-width: 680px) {
+  .showcase main { padding: 0 16px 40px; }
+  .project-hero { padding: 48px 0 30px; }
+  .project-details dl { grid-template-columns: 1fr; gap: 12px; }
+}
