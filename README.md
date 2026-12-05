@@ -108,3 +108,8 @@ from the project root. This suite launches its own isolated broker. To run the
 browser suite in MQTT mode, keep the documented broker running and use
 `FLEET_MQTT_PORT=1883 npm --prefix web test`. Stop the manually started API and
 frontend first so Playwright can launch its own servers.
+
+## Device workload development
+
+See [device workload and USB adapter checks](firmware/README.md) for the C++
+host replay and simulated serial tests.

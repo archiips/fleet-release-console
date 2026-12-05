@@ -36,3 +36,27 @@ keeps the old confirmed version visible and does not claim recovery.
 Local evidence: 17 backend tests and three WebKit journeys passed, including
 rollback with the model unavailable. Physical timing, USB reconnect, Pico
 firmware, and Wokwi checks remain pending.
+
+### Portable workload and serial checkpoint
+
+- `cmake -S firmware -B build/firmware-host -DFLEET_HOST_TESTS=ON`,
+  `cmake --build build/firmware-host`, and
+  `ctest --test-dir build/firmware-host --output-on-failure` passed.
+- The same three input readings produced the same aggregate and completed
+  count in both modes. Under the scripted clock, immediate mode missed zero
+  deadlines and batched mode missed one. Host tests also exercised queue
+  overflow, partial-batch timeout, configuration validation, and reset.
+- `arm-none-eabi-g++ -std=c++17 -mcpu=cortex-m33 -mthumb -Wall -Wextra -Werror`
+  compiled the workload and the test translation unit separately. This checked
+  ARM source compatibility. It did not link an image or run on the RP2350.
+- `FLEET_TEST_MQTT=1 uv run --project backend --locked python -m pytest backend/tests -q`
+  passed all 26 tests, including five USB adapter tests with fake serial.
+  The stale-ack probe held the device and candidate version constant while
+  changing only the operation ID. The wrong-device probe held the operation
+  and version constant. A valid reply still advanced the rollout afterward.
+- `git diff --check` passed. No browser code changed.
+
+The Pico SDK entry point, UF2 image, Wokwi smoke check, actual USB integration,
+and physical measurements remain open. Host replay figures above are simulated
+timing outcomes. The bridge is ready to accept an opened serial stream and is
+not registered as a live device adapter yet.
