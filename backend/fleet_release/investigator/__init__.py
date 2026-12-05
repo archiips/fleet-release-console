@@ -21,19 +21,14 @@ SUMMARIES = {
 }
 
 
-def ollama(snapshot):
+def ollama_json(schema, instructions, snapshot):
     payload = {
         "model": os.environ.get("FLEET_OLLAMA_MODEL", "qwen3:4b"),
         "stream": False,
         "think": False,
-        "format": Report.model_json_schema(),
+        "format": schema,
         "messages": [
-            {"role": "system", "content": (
-                "Explain this simulated rollout incident using only its supplied records. "
-                "Cite record IDs and never infer a root cause that the evidence does not establish. "
-                "The pause reason describes the observed symptom. Preserve uncertainty about its cause. "
-                "If the record cannot explain the incident, say so and suggest a read-only check."
-            )},
+            {"role": "system", "content": instructions},
             {"role": "user", "content": json.dumps(snapshot)},
         ],
     }
@@ -43,6 +38,15 @@ def ollama(snapshot):
     )
     with urlopen(request, timeout=20) as response:
         return json.loads(json.load(response)["message"]["content"])
+
+
+def ollama(snapshot):
+    return ollama_json(Report.model_json_schema(), (
+        "Explain this simulated rollout incident using only its supplied records. "
+        "Cite record IDs and never infer a root cause that the evidence does not establish. "
+        "The pause reason describes the observed symptom. Preserve uncertainty about its cause. "
+        "If the record cannot explain the incident, say so and suggest a read-only check."
+    ), snapshot)
 
 
 def investigate(state, *, generate=ollama):

@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { IncidentEvidence } from '../IncidentEvidence';
 import { DeadlinePlot } from './DeadlinePlot';
+import { MeasuredReplay } from './MeasuredReplay';
 import { FleetScene } from './FleetScene';
 import { FleetTopology } from './FleetTopology';
 import { ShimmerButton } from './magic-ui/shimmer-button';
@@ -48,7 +49,7 @@ function Showcase() {
           <span className="project-mark" aria-hidden="true"><i /><i /><i /></span>
           Fleet Release Console
         </a>
-        <div><a href="#system">Architecture</a><a href={repo}>GitHub</a></div>
+        <div><a href="#measured">Benchmark</a><a href="#system">Architecture</a><a href={repo}>GitHub</a></div>
       </nav>
 
       <section ref={stage} tabIndex={-1} id="demo" className="project-hero"
@@ -96,6 +97,8 @@ function Showcase() {
         </div>
       </details>}
       <p className="demo-note">The replay uses synthetic readings and a saved report. It runs entirely in your browser.</p>
+
+      <MeasuredReplay />
 
       <section className="project-details" id="system" aria-labelledby="how-heading">
         <h2 id="how-heading">How the system works</h2>

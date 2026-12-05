@@ -94,3 +94,16 @@ test('browser without WebGL can complete the replay', async ({ page }) => {
   await expect(scene).toHaveAttribute('data-step', '4');
   await expect(scene.getByText('Old settings restored on the middle device')).toBeVisible();
 });
+
+test('measured replay compares captured bursts and recovery on mobile', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/project.html#measured');
+  const benchmark = page.getByRole('region', { name: 'What the average missed' });
+  await expect(benchmark.getByText('36 of 84 late')).toBeVisible();
+  await benchmark.getByRole('combobox', { name: 'Burst', exact: true }).selectOption('1');
+  await expect(benchmark.getByRole('list', { name: 'Readings in burst 2' })).toHaveCount(2);
+  await benchmark.getByRole('button', { name: 'Compare after rollback' }).click();
+  await expect(benchmark.getByRole('heading', { name: 'After rollback' })).toBeVisible();
+  await expect(benchmark.getByText('0 of 84 late')).toHaveCount(2);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+});

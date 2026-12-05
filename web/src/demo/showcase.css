@@ -145,7 +145,7 @@
 @media (max-width: 580px) {
   .project-nav { font-size: .87rem; gap: 10px; padding: 13px 0; }
   .project-nav > div { gap: 10px; }
-  .project-nav > div > a:first-child { display: none; }
+  .project-nav > div > a[href="#system"] { display: none; }
   .fleet-map { padding-inline: 9px; gap: 48px; min-height: 206px; }
   .fleet-nodes { gap: 5px; }
   .fleet-node { padding: 7px 5px; }
@@ -280,3 +280,20 @@
   .project-hero[data-mode="simulation"] .simulation-status p { min-height: 0; }
   .project-hero[data-mode="simulation"] .play-actions { margin-top: 7px; }
 }
+
+.benchmark-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem 1rem; margin-block: 1rem; }
+.benchmark-controls select { padding: .4rem; color: inherit; background: #211a33; border: 1px solid #655580; border-radius: .35rem; }
+.benchmark-runs { display: grid; gap: .8rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); margin-top: 1rem; }
+.benchmark-runs article { padding: 1rem; background: #1a1628; border: 1px solid #4c4165; border-radius: .65rem; }
+.benchmark-runs h3 { margin: 0; }
+.benchmark-bars { padding-left: 1.5rem; }
+.benchmark-bars li { padding-block: .2rem; }
+.benchmark-bars li > span:last-child { font-variant-numeric: tabular-nums; margin-inline-start: .5rem; font-size: .83rem; }
+.benchmark-track { position: relative; display: inline-flex; width: 68%; height: .6rem; background: #2c2440; vertical-align: middle; }
+.benchmark-track i { display: block; }
+.benchmark-queue { background: #8bc9f5; animation: benchmark-fill .25s ease-out both; transform-origin: left; }
+.benchmark-track[data-late="true"] .benchmark-queue { background: #ffad7a; }
+.benchmark-processing { background: #d6baff; }
+.benchmark-track .benchmark-deadline { position: absolute; inset-block: -.2rem; border-left: 1px dashed #fff; }
+@keyframes benchmark-fill { from { transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) { .benchmark-queue { animation: none; } }

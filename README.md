@@ -9,6 +9,7 @@ The design uses two USB-connected Raspberry Pi Pico 2 boards for measurable devi
 
 - [Implementation plan and phase checklists](docs/plans/README.md)
 - [Local LLM setup and evaluation](docs/local-llm.md)
+- [Run the laptop workload benchmark](docs/host-benchmark.md)
 
 ## Run the simulator
 
