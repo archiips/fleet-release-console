@@ -146,6 +146,13 @@ export function createFleetScene(canvas: HTMLCanvasElement) {
   function draw(now: number, settle = false) {
     const progress = Math.min(1, (now - lastChange) / 1750);
     const motion = !motionPreference.matches && !settle;
+    const delivery = step === 1 || step === 4;
+    const shot = motion && view === 'perspective' ? Math.sin(progress * Math.PI) ** 2 : 0;
+    camera.zoom = 1 + shot * (delivery ? .19 : .08);
+    aim.z = .12 + shot * (delivery ? .68 : .30);
+    camera.lookAt(aim);
+    camera.updateProjectionMatrix();
+
     const soften = motion ? .10 : 1;
     const desiredX = view === 'overhead' ? 0 : -.205 + targetY * .08;
     const desiredY = view === 'overhead' ? 0 : -.21 + targetX * .14;
@@ -153,16 +160,21 @@ export function createFleetScene(canvas: HTMLCanvasElement) {
     assembly.rotation.y += (desiredY - assembly.rotation.y) * soften;
     const lift = step === 1 || step === 2 || step === 3 ? .19 : .045;
     boards[1].group.position.y += (lift - boards[1].group.position.y) * soften;
-    pulse.visible = motion && progress < 1 && step === 1;
+    const signal = Math.min(1, progress / .56);
+    pulse.visible = motion && signal < 1 && delivery;
     if (pulse.visible) {
-      pulse.position.copy(links[1].curve.getPointAt(progress));
+      pulse.position.copy(links[1].curve.getPointAt(signal * signal * (3 - 2 * signal)));
+      pulse.scale.setScalar(1 + Math.sin(signal * Math.PI) * .75);
     }
+    const arrival = delivery ? Math.max(0, 1 - Math.abs(progress - .56) / .18) : 0;
+    boards[1].frame.opacity = step >= 1 ? .76 + (motion ? arrival * .24 : 0) : .46;
     readingTokens.forEach((tokens, boardIndex) => {
       tokens.forEach(({ token, destination, isLate }, index) => {
-        token.visible = step >= 2;
+        const delay = step === 4 && boardIndex === 1 ? .48 : 0;
+        token.visible = step >= 2 && (!motion || progress >= delay);
         if (!token.visible) return;
-        const travel = motion && (step === 2 || step === 4)
-          ? Math.min(1, Math.max(0, (progress - index * .013) / .72))
+        const travel = motion && (step === 2 || (step === 4 && boardIndex === 1))
+          ? Math.min(1, Math.max(0, (progress - delay - index * .009) / (step === 4 ? .34 : .72)))
           : 1;
         token.position.lerpVectors(tokenStart, destination, travel);
         token.position.y += Math.sin(travel * Math.PI) * .48;
@@ -214,7 +226,6 @@ export function createFleetScene(canvas: HTMLCanvasElement) {
       const color = step === 2 || step === 3 ? amber : step === 4 ? mint : blue;
       boards[1].led.color.set(color);
       boards[1].frame.color.set(color);
-      boards[1].frame.opacity = step >= 1 ? .9 : .46;
       links[1].surface.color.set(color);
       links[1].surface.opacity = step >= 1 ? .9 : .48;
       pulse.material.color.set(color);

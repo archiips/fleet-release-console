@@ -100,7 +100,7 @@ function Showcase() {
       <section className="project-details" id="system" aria-labelledby="how-heading">
         <h2 id="how-heading">How the system works</h2>
         <dl>
-          <div><dt>Device layer</dt><dd>Virtual devices send acknowledgments and measurements. The portable C++ workload and USB bridge are host-tested for the planned Pico build.</dd></div>
+          <div><dt>Device layer</dt><dd>In the replay, the glowing paths show messages traveling between the controller and simulated devices. The first physical Pico test will use USB for those messages and run the C++ workload on the boards.</dd></div>
           <div><dt>Release control</dt><dd>Python records commands in SQLite and compares the canary with a baseline. MQTT can carry device events between the simulator and controller.</dd></div>
           <div><dt>Local investigation</dt><dd>Ollama turns incident records into an explanation and cites the evidence. The operator approves rollback.</dd></div>
         </dl>
