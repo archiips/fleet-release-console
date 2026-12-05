@@ -136,3 +136,9 @@ The current Vercel project was deployed with the CLI. To update it from a linked
 checkout, run `npx vercel deploy --prod` from the repository root. Automatic
 deployment on GitHub push depends on connecting this repository in the Vercel
 project's Git settings.
+
+The showcase includes adapted Magic UI components from 21st.dev
+([Animated Beam](https://dev.21st.dev/@dillionverma/components/animated-beam),
+[Number Ticker](https://mcp.21st.dev/@dillionverma/components/number-ticker), and
+[Shimmer Button](https://21st.dev/@dillionverma/components/shimmer-button)).
+[Component license](web/src/demo/magic-ui/LICENSE).
