@@ -43,6 +43,13 @@ export function FleetScene({ step }: { step: number }) {
         </>}
       </div>
     </div>
-    <figcaption><span>Left: old settings · Middle: test device · Right: waiting</span><strong>{statuses[step]}</strong></figcaption>
+    <figcaption>
+      {step > 0 && <dl className="scene-device-labels">
+        <div><dt>Left</dt><dd>Old settings</dd></div>
+        <div data-spotlight="true"><dt>Middle · Test device</dt><dd>{step === 4 ? 'Old settings restored' : 'New settings'}</dd></div>
+        <div><dt>Right</dt><dd>{step >= 2 ? 'Update held' : 'Waiting'}</dd></div>
+      </dl>}
+      <strong>{statuses[step]}</strong>
+    </figcaption>
   </figure>;
 }

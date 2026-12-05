@@ -11,6 +11,11 @@ test('visitor completes a simulated release and opens cited evidence', async ({ 
   const start = page.getByRole('button', { name: 'Send the update to one device' });
   await expect(start).toBeInViewport();
   await start.press('Enter');
+  const mode = page.getByRole('region', { name: 'Rollout simulation' });
+  await expect(mode).toBeFocused();
+  await expect(mode.locator('.spatial-scene')).toBeInViewport();
+  await expect(mode.getByRole('button', { name: 'Run the same test on both devices' })).toBeInViewport();
+  await expect(page.getByRole('heading', { name: 'Try an update on one device.' })).toHaveCount(0);
   await expect(page.getByRole('region', { name: 'How the devices did' })).toHaveCount(0);
   await page.getByText('View device details and raw records', {exact: true}).press('Enter');
   const topology = page.getByRole('region', { name: 'Fleet topology' });
@@ -63,6 +68,9 @@ test('mobile replay fits the viewport and can start by keyboard', async ({ page 
   await start.focus();
   await page.keyboard.press('Enter');
   await expect(page.getByRole('heading', { name: 'The first device got the update' })).toBeVisible();
+  const mode = page.getByRole('region', { name: 'Rollout simulation' });
+  await expect(mode.locator('.spatial-scene')).toBeInViewport();
+  await expect(mode.getByRole('button', { name: 'Run the same test on both devices' })).toBeInViewport();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 });
 

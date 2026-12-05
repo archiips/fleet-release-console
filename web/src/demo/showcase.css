@@ -94,12 +94,6 @@
 [data-restored="true"] .node-outcome { color: #a8f4dc; }
 .fleet-inspector { padding: 11px 17px; min-height: 75px; border-top: 1px solid var(--line); }
 .fleet-inspector p { margin: 2px 0 0; font-size: .86rem; }
-.replay-progress { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); padding: 0; margin: 0 0 21px; list-style: none; border: 1px solid var(--line); border-radius: 10px; background: #0e1c2d; }
-.replay-progress li { display: flex; gap: 8px; align-items: center; padding: 10px 13px; color: var(--dim); font-size: .9rem; }
-.replay-progress li + li { border-left: 1px solid var(--line); }
-.replay-progress span { font: .77rem ui-monospace, monospace; border: 1px solid var(--line); border-radius: 50%; width: 22px; height: 22px; display: grid; place-items: center; flex-shrink: 0; }
-.replay-progress [data-complete="true"] { color: #c2e6ff; }
-.replay-progress [aria-current="step"] { background: #203c5a; color: #fff; }
 .readout, .public-evidence { display: grid; gap: 0; border: 1px solid var(--line); border-radius: 13px; background: #101e30; }
 .readout { grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); }
 .deadline-panel, .readout-side, .public-evidence { padding: 22px; min-width: 0; }
@@ -156,8 +150,6 @@
   .fleet-nodes { gap: 5px; }
   .fleet-node { padding: 7px 5px; }
   .node-top { font-size: .76rem; }
-  .replay-progress li { gap: 4px; padding: 8px 5px; font-size: .73rem; }
-  .replay-progress span { width: 16px; height: 16px; font-size: .68rem; }
   .deadline-panel, .readout-side, .public-evidence { padding: 15px; }
   .reading-row { grid-template-columns: 58px minmax(0,1fr) 80px; gap: 6px; font-size: .75rem; }
   .reading-cells { gap: 2px; }
@@ -208,8 +200,6 @@
 .scene-fallback i { width: 21%; height: 42%; border: 1px solid #b5a2e5; border-radius: 12px; background: linear-gradient(140deg,#7771a0,#282448); box-shadow: 2px 12px 0 #221d38, 0 24px 60px #ba9eff55; }
 .spatial-scene[data-step="2"] .scene-fallback i:nth-child(2), .spatial-scene[data-step="3"] .scene-fallback i:nth-child(2) { border-color: #ffa777; }
 .spatial-scene[data-step="4"] .scene-fallback i:nth-child(2) { border-color: #83efd2; }
-.replay-progress { background: #1c172a; }
-.replay-progress [aria-current="step"] { background: #3a2c56; }
 .fleet-detail { margin-bottom: 16px; }
 .fleet-detail .fleet-panel { background: #1a1729; border-color: var(--line); box-shadow: none; }
 .fleet-detail .fleet-panel-head { border-color: var(--line); }
@@ -237,5 +227,56 @@
 .showcase .reading-row { grid-template-columns: minmax(78px, 104px) minmax(0, 1fr) minmax(80px, 98px); }
 @media (max-width: 580px) {
   .showcase .reading-row { grid-template-columns: 78px minmax(0,1fr) 74px; }
-  .showcase .replay-progress li { flex-wrap: wrap; }
+}
+
+/* Keep the action and its consequence in one frame after entering the replay. */
+.project-hero[data-mode="simulation"] {
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  grid-template-areas: "header header" "scene controls";
+  grid-template-rows: auto 1fr;
+  min-height: 0;
+  margin: 18px 0 16px;
+  padding: clamp(12px, 2vw, 26px);
+  gap: 12px clamp(15px, 3vw, 36px);
+  border: 1px solid #574a77;
+  border-radius: 16px;
+  background: #191527;
+}
+.project-hero[data-mode="simulation"] .sim-header {
+  grid-area: header;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 5px 14px;
+  flex-wrap: wrap;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+.project-hero[data-mode="simulation"] .sim-header h1 {
+  margin: 0;
+  font-size: clamp(1.35rem, 3vw, 2rem);
+  letter-spacing: -.035em;
+  line-height: 1.2;
+}
+.project-hero[data-mode="simulation"] .sim-header p { margin: 0; font-size: .88rem; }
+.project-hero[data-mode="simulation"] .hero-copy { grid-area: controls; padding: 0; }
+.project-hero[data-mode="simulation"] .simulation-control { padding: 0; margin: 0; border: 0; }
+.project-hero[data-mode="simulation"] .spatial-scene { grid-area: scene; margin: 0; }
+.project-hero[data-mode="simulation"] .spatial-render { min-height: clamp(235px, 33vw, 365px); }
+.project-hero[data-mode="simulation"] figcaption { display: block; margin: 0; padding: 8px 0 0; }
+.scene-device-labels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin: 0 0 8px; }
+.scene-device-labels > div { padding: 5px 7px; min-width: 0; border: 1px solid var(--line); border-radius: 6px; }
+.scene-device-labels [data-spotlight="true"] { border-color: #b49ee2; background: #33274b; }
+.scene-device-labels dt { color: var(--dim); font-size: .78rem; }
+.scene-device-labels dd { margin: 0; font-weight: 650; }
+@media (max-width: 730px) {
+  .project-hero[data-mode="simulation"] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "header" "scene" "controls";
+    gap: 8px;
+    margin-top: 9px;
+  }
+  .project-hero[data-mode="simulation"] .spatial-render { min-height: clamp(178px, 52vw, 290px); }
+  .project-hero[data-mode="simulation"] .simulation-status p { min-height: 0; }
+  .project-hero[data-mode="simulation"] .play-actions { margin-top: 7px; }
 }

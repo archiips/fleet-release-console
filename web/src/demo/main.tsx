@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { IncidentEvidence } from '../IncidentEvidence';
 import { DeadlinePlot } from './DeadlinePlot';
@@ -23,6 +23,15 @@ const stages = ['Try the update', 'Test both devices', 'Review the result', 'Und
 
 function Showcase() {
   const [step, setStep] = useState(0);
+  const active = step > 0;
+  const stage = useRef<HTMLElement>(null);
+  const previousMode = useRef(active);
+  useLayoutEffect(() => {
+    if (previousMode.current === active) return;
+    previousMode.current = active;
+    stage.current?.focus({ preventScroll: true });
+    stage.current?.scrollIntoView({ block: 'start', behavior: 'instant' });
+  }, [active]);
   const chapter = chapters[step];
   const rollout = {
     ...initialRollout, reason: step >= 2 ? 'deadline_regression' : null,
@@ -42,10 +51,17 @@ function Showcase() {
         <div><a href="#system">Architecture</a><a href={repo}>GitHub</a></div>
       </nav>
 
-      <section id="demo" className="project-hero" aria-labelledby="hero-title">
+      <section ref={stage} tabIndex={-1} id="demo" className="project-hero"
+        data-mode={active ? 'simulation' : 'intro'} aria-labelledby={active ? 'simulation-title' : 'hero-title'}>
+        {active && <div className="sim-header">
+          <h1 id="simulation-title">Rollout simulation</h1>
+          <p>Step {step} of {stages.length} · {stages[step - 1]}</p>
+        </div>}
         <div className="hero-copy">
-          <h1 id="hero-title">Try an update<br />on one device.</h1>
-          <p>See how a fleet can catch a slow update before it reaches every device.</p>
+          {!active && <>
+            <h1 id="hero-title">Try an update<br />on one device.</h1>
+            <p>See how a fleet can catch a slow update before it reaches every device.</p>
+          </>}
           <div className="simulation-control">
             <div className="simulation-status" aria-live="polite">
               <h2>{chapter.label}</h2><p>{chapter.detail}</p>
@@ -60,12 +76,6 @@ function Showcase() {
         </div>
         <FleetScene step={step} />
       </section>
-
-      <ol className="replay-progress" aria-label="Replay stages">
-        {stages.map((stage, index) => <li key={stage}
-          aria-current={step === index + 1 ? 'step' : undefined}
-          data-complete={index + 1 <= step}><span>{index + 1}</span>{stage}</li>)}
-      </ol>
 
       {step >= 2 && <div className="readout" data-investigation={step === 3}>
         <DeadlinePlot records={visibleEvents} />
