@@ -27,12 +27,7 @@ export function FleetScene({ step }: { step: number }) {
   return <figure className="spatial-scene" data-step={step} data-renderer={ready ? 'webgl' : 'schematic'}>
     <div className="spatial-render">
       <div className="scene-halo" aria-hidden="true" />
-      <canvas ref={canvas} aria-hidden="true" onPointerMove={event => {
-        if (event.pointerType !== 'mouse') return;
-        const bounds = event.currentTarget.getBoundingClientRect();
-        scene.current?.point((event.clientX - bounds.left) / bounds.width - .5,
-          (event.clientY - bounds.top) / bounds.height - .5);
-      }} onPointerLeave={() => scene.current?.point(0, 0)} />
+      <canvas ref={canvas} aria-hidden="true" />
       {!ready && <div className="scene-fallback" aria-hidden="true">
         <i /><i /><i />
       </div>}

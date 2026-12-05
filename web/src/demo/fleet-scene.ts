@@ -138,8 +138,6 @@ export function createFleetScene(canvas: HTMLCanvasElement) {
   let frame = 0;
   let lastChange = performance.now();
   let active = true;
-  let targetX = 0;
-  let targetY = 0;
   const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
   const aim = new Vector3(0, .07, .12);
 
@@ -147,19 +145,6 @@ export function createFleetScene(canvas: HTMLCanvasElement) {
     const progress = Math.min(1, (now - lastChange) / 1750);
     const motion = !motionPreference.matches && !settle;
     const delivery = step === 1 || step === 4;
-    const shot = motion && view === 'perspective' ? Math.sin(progress * Math.PI) ** 2 : 0;
-    camera.zoom = 1 + shot * (delivery ? .19 : .08);
-    aim.z = .12 + shot * (delivery ? .68 : .30);
-    camera.lookAt(aim);
-    camera.updateProjectionMatrix();
-
-    const soften = motion ? .10 : 1;
-    const desiredX = view === 'overhead' ? 0 : -.205 + targetY * .08;
-    const desiredY = view === 'overhead' ? 0 : -.21 + targetX * .14;
-    assembly.rotation.x += (desiredX - assembly.rotation.x) * soften;
-    assembly.rotation.y += (desiredY - assembly.rotation.y) * soften;
-    const lift = step === 1 || step === 2 || step === 3 ? .19 : .045;
-    boards[1].group.position.y += (lift - boards[1].group.position.y) * soften;
     const signal = Math.min(1, progress / .56);
     pulse.visible = motion && signal < 1 && delivery;
     if (pulse.visible) {
@@ -210,6 +195,7 @@ export function createFleetScene(canvas: HTMLCanvasElement) {
     camera.right = halfWidth;
     camera.top = halfHeight;
     camera.bottom = -halfHeight;
+    assembly.rotation.set(view === 'overhead' ? 0 : -.205, view === 'overhead' ? 0 : -.21, 0);
     camera.position.set(0, view === 'overhead' ? 11 : 8.8, view === 'overhead' ? .01 : 8.8);
     camera.lookAt(aim);
     camera.updateProjectionMatrix();
@@ -234,12 +220,6 @@ export function createFleetScene(canvas: HTMLCanvasElement) {
     setView(next: SceneView) {
       view = next;
       resize();
-    },
-    point(x: number, y: number) {
-      if (view === 'overhead' || motionPreference.matches) return;
-      targetX = x;
-      targetY = y;
-      if (active) draw(performance.now());
     },
     dispose() {
       active = false;
