@@ -8,6 +8,7 @@ The design uses two USB-connected Raspberry Pi Pico 2 boards for measurable devi
 - [Simulation, integrations, and hardware budget](docs/simulation-and-integrations.md)
 
 - [Implementation plan and phase checklists](docs/plans/README.md)
+- [Local LLM setup and evaluation](docs/local-llm.md)
 
 ## Run the simulator
 
@@ -48,6 +49,8 @@ npm test
 ```
 
 ## Investigate and recover from a simulated regression
+
+See the [local LLM guide](docs/local-llm.md) for installation, model selection, and troubleshooting.
 
 To enable local AI, run Ollama and select an installed model. For example, start
 the API with `FLEET_OLLAMA_MODEL=phi4-mini:latest uv run uvicorn fleet_release.api:app`
