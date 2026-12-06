@@ -1,5 +1,5 @@
 /// <reference types="vite/client" />
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import immediateCsv from './benchmark/burst-1-immediate.csv?raw';
 import batchedCsv from './benchmark/burst-1-batched.csv?raw';
 import recoveryCsv from './benchmark/burst-1-recovery.csv?raw';
@@ -21,11 +21,25 @@ const burstTimes = [...new Set(runs[0].readings.map(row => Math.floor(row.schedu
 const ms = (microseconds: number) => (microseconds / 1000).toFixed(2);
 const graphWidth = Math.ceil(Math.max(...runs.flatMap(run => run.readings.map(row => row.latency))) / 1000);
 
+function easeTravel(time: number, duration: number) {
+  const progress = Math.max(0, Math.min(1, time / duration));
+  return progress * progress * (3 - 2 * progress);
+}
+
+function readingPosition(age: number, queue: number, latency: number) {
+  const waiting = 32 * easeTravel(age, Math.min(2000, queue || 1));
+  // Readings that effectively skip the queue take a single continuous path.
+  return queue < 1000
+    ? 72 * easeTravel(age, 2700)
+    : waiting + 40 * easeTravel(age - latency, 2400);
+}
+
 export function MeasuredReplay() {
   const [burst, setBurst] = useState(0);
   const [showRecovery, setShowRecovery] = useState(false);
   const [elapsed, setElapsed] = useState(0);
   const [playing, setPlaying] = useState(false);
+  const resumeFrom = useRef(0);
   const start = burst * 36000;
   const duration = 27000;
   const compared = runs.slice(0, showRecovery ? 3 : 2).map(run => ({
@@ -48,7 +62,7 @@ export function MeasuredReplay() {
     const origin = performance.now();
     let frame: number;
     const animate = (now: number) => {
-      const time = Math.min(duration, Math.floor((now - origin) * 5));
+      const time = Math.min(duration, resumeFrom.current + Math.floor((now - origin) * 5));
       setElapsed(time);
       if (time < duration) frame = requestAnimationFrame(animate);
       else setPlaying(false);
@@ -62,7 +76,8 @@ export function MeasuredReplay() {
       setElapsed(duration);
       return;
     }
-    setElapsed(0);
+    resumeFrom.current = elapsed < duration ? elapsed : 0;
+    setElapsed(resumeFrom.current);
     setPlaying(true);
   }
 
@@ -71,7 +86,7 @@ export function MeasuredReplay() {
     <p>Seven sensor readings arrive almost together. The old settings handle each one as it arrives. The new settings wait for groups of four, so the last three get stuck waiting for a fourth.</p>
     <div className="benchmark-controls">
       <button className="benchmark-send" type="button" onClick={playing ? () => setPlaying(false) : play}>
-        {playing ? 'Pause replay' : elapsed === 0 ? 'Send 7 readings' : 'Replay the 7 readings'}
+        {playing ? 'Pause replay' : elapsed === 0 ? 'Send 7 readings' : elapsed < duration ? 'Resume replay' : 'Replay the 7 readings'}
       </button>
       <button className="secondary" type="button" aria-pressed={showRecovery}
         onClick={() => setShowRecovery(!showRecovery)}>{showRecovery ? 'Hide restored settings' : 'Show restored settings'}</button>
@@ -98,11 +113,10 @@ export function MeasuredReplay() {
               const missed = row.latency > row.deadline;
               const state = age < 0 ? 'Upcoming' : complete ? (missed ? 'Finished late' : 'On time')
                 : age > row.deadline ? 'Overdue' : 'Waiting';
-              const lane = age < 0 ? 0 : complete ? 2 : 1;
-              const left = [2, 34, 74][lane] + (index % 4) * 5.8;
+              const offset = readingPosition(age, row.queue, row.latency);
               return <li key={row.scheduled} className="benchmark-token" data-state={state}
                 aria-label={`Reading ${index + 1}: ${state}`}
-                style={{left: `${left}%`, top: index < 4 ? '25%' : '61%'}}>{index + 1}</li>;
+                style={{left: `${2 + (index % 4) * 5.8}%`, top: index < 4 ? '25%' : '61%', translate: `${offset / .053}%`}}>{index + 1}</li>;
             })}
           </ul>
         </article>;

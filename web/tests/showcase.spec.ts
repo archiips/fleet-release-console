@@ -122,3 +122,23 @@ test('benchmark scrubber shows overdue readings before they finish late', async 
   await page.getByRole('button', { name: 'Replay the 7 readings' }).click();
   await expect(page.getByRole('button', { name: 'Pause replay' })).toBeVisible();
 });
+
+
+test('pausing freezes token positions and resume continues from that time', async ({ page }) => {
+  await page.goto('/project.html#measured');
+  await page.getByText('Explore timing details and download CSVs').click();
+  const time = page.getByRole('slider', { name: 'Time in group' });
+  await time.fill('15000');
+  await page.getByRole('button', { name: 'Resume replay' }).click();
+  await page.getByRole('button', { name: 'Pause replay' }).click();
+  const position = await time.inputValue();
+  expect(Number(position)).toBeGreaterThanOrEqual(15000);
+  expect(Number(position)).toBeLessThan(27000);
+  const token = page.getByRole('list', { name: 'New settings reading states' }).locator('.benchmark-token').last();
+  const transform = await token.evaluate(node => getComputedStyle(node).translate);
+  await expect(time).toHaveValue(position);
+  await page.waitForTimeout(150);
+  expect(await token.evaluate(node => getComputedStyle(node).translate)).toBe(transform);
+  await page.getByRole('button', { name: 'Resume replay' }).click();
+  await expect(page.getByRole('button', { name: 'Replay the 7 readings' })).toBeVisible();
+});

@@ -307,7 +307,7 @@
 .benchmark-conveyor { position: relative; list-style: none; margin: .4rem 0; padding: 0; height: 5.4rem; border: 1px solid #564973; border-radius: .45rem; background: repeating-linear-gradient(0deg, transparent 0 19px, #7065a321 20px 21px), linear-gradient(110deg, #192745, #282043 68%, #193050); box-shadow: 0 .28rem #131023, 0 .38rem #504465; }
 .benchmark-chip { position: absolute; inset: 14% 29% 12% 60%; background: linear-gradient(140deg, #68589a, #2b2449); border: 1px solid #9c86cd; border-bottom: .28rem solid #1a1431; border-radius: .2rem; transform: skewY(-9deg); }
 .benchmark-chip span { position: absolute; inset: 20%; border: 1px solid #c3adee; background: #4a3b6b; }
-.benchmark-token { position: absolute; display: grid; place-items: center; width: 5.3%; height: 24%; border: 1px solid #b79cfc; border-bottom-width: 3px; border-radius: .2rem; background: #523b80; color: #fff; font-size: clamp(.6rem, 1.2vw, .8rem); line-height: 1; transition: left .28s ease, background-color .18s, border-color .18s; }
+.benchmark-token { position: absolute; display: grid; place-items: center; width: 5.3%; height: 24%; border: 1px solid #b79cfc; border-bottom-width: 3px; border-radius: .2rem; background: #523b80; color: #fff; font-size: clamp(.6rem, 1.2vw, .8rem); line-height: 1; transition: background-color .18s, border-color .18s; }
 .benchmark-token[data-state="Upcoming"] { background: #252541; border-color: #7c7497; }
 .benchmark-token[data-state="On time"] { background: #145078; border-color: #8bc9f5; }
 .benchmark-token[data-state="Overdue"], .benchmark-token[data-state="Finished late"] { background: #9e492b; border-color: #ffad7a; }

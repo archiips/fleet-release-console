@@ -28,3 +28,46 @@ The simulated version uses an existing laptop and can start at $0. Allow $25–$
 | Local software and model | No planned recurring charge. Check model latency and memory use on the laptop before buying additional hardware. |
 
 The USB setup supplies power and data. The seeded workload avoids an initial sensor purchase. A sensor or enclosure can be added if it improves a specific demonstration.
+
+## Optional local MQTT and Node-RED
+
+The original simulator works without a broker. To exercise MQTT instead,
+install Mosquitto and start it in a separate terminal at the project root:
+
+```sh
+mosquitto -c infra/mosquitto.conf
+```
+
+Start the API from `backend/` with
+`FLEET_MQTT_PORT=1883 uv run --locked uvicorn fleet_release.api:app`.
+The API and virtual-device adapter use separate MQTT connections. The service
+publishes configuration commands under `fleet/v1/commands/<device-id>` and
+measurement requests under `fleet/v1/comparisons/<device-id>`. Devices publish
+acknowledgments and measurements under `fleet/v1/events/<device-id>`. Pending
+operations are retried from SQLite with the same operation ID. Commands are
+published with QoS 1 and without retained state. The broker is loopback-only
+and intended for a trusted local demo.
+
+Start Node-RED with the exported control flow in an isolated user directory.
+From the project root:
+
+```sh
+node_red_dir=$(mktemp -d)
+cp infra/node-red-flows.json "$node_red_dir/flows.json"
+npx --yes node-red@5.0.10 --userDir "$node_red_dir" --settings "$PWD/infra/node-red-settings.cjs"
+```
+
+Open [Node-RED](http://127.0.0.1:1880). The flow has buttons to delay an
+acknowledgment by three seconds, disconnect the virtual canary, and reconnect
+it. Try disconnecting before starting a healthy rollout, then reconnecting
+before the five-second acknowledgment deadline. Disconnect keeps the
+simulator offline until reconnect. The API rejects these controls for
+nonvirtual devices.
+
+Stop the services with Ctrl+C. For the real broker integration test, install
+Mosquitto and run
+`FLEET_TEST_MQTT=1 uv run --project backend --locked python -m pytest backend/tests -q`
+from the project root. This suite launches its own isolated broker. To run the
+browser suite in MQTT mode, keep the documented broker running and use
+`FLEET_MQTT_PORT=1883 npm --prefix web test`. Stop the manually started API and
+frontend first so Playwright can launch its own servers.
