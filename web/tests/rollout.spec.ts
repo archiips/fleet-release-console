@@ -46,3 +46,36 @@ test('regression can be investigated and rolled back with the model unavailable'
   await expect(canary).toHaveText(prior);
   await expect(page.locator('#evidence-title + ul summary').filter({ hasText: 'Recovery measurement' })).toHaveCount(2);
 });
+
+test('live laptop measurements pause the release and verify a fresh recovery', async ({ page }) => {
+  test.skip(!process.env.FLEET_BENCHMARK_BINARY, 'Build and enable the C++ host benchmark');
+  await page.goto('/');
+  const target = page.getByRole('row', { name: /pico-02/ }).getByRole('cell').nth(1);
+  const targetVersion = await target.innerText();
+  await page.getByLabel('Simulation scenario').selectOption('host_benchmark');
+  await page.getByRole('button', { name: 'Test update' }).click();
+  await expect(page.getByRole('heading', { name: 'Rollout paused' })).toBeVisible();
+  await expect(page.getByText('The canary missed too many deadlines compared with the baseline.')).toBeVisible();
+  await expect(target).toHaveText(targetVersion);
+
+  await page.getByRole('button', { name: 'Candidate measurement', exact: true }).click();
+  const record = page.getByRole('region', { name: 'Selected record' });
+  await expect(record.getByText(/Measured on this laptop.*p95 wait in queue/)).toBeVisible();
+  const path = await record.getByRole('link', { name: 'Download timing CSV' }).getAttribute('href');
+  const trace = await page.request.get(path!);
+  expect(trace.ok()).toBeTruthy();
+  const lines = (await trace.text()).trim().split('\n');
+  expect(lines).toHaveLength(85);
+  expect(lines[0]).toBe('scheduled_us,deadline_us,queue_us,processing_us,latency_us');
+
+  await page.getByRole('button', { name: 'Approve canary rollback' }).click();
+  await expect(page.getByRole('heading', { name: 'Recovery verified' })).toBeVisible();
+  await page.reload();
+  await page.getByRole('button', { name: 'Recovery measurement', exact: true }).click();
+  const recoveryPath = await record.getByRole('link', { name: 'Download timing CSV' }).getAttribute('href');
+  expect(recoveryPath).not.toBe(path);
+  const recovery = await page.request.get(recoveryPath!);
+  expect(recovery.ok()).toBeTruthy();
+  expect((await recovery.text()).trim().split('\n')).toHaveLength(85);
+  await expect(target).toHaveText(targetVersion);
+});

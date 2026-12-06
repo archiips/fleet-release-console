@@ -4,7 +4,7 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints, TypeAdapte
 
 Identifier = Annotated[str, StringConstraints(min_length=1, max_length=100)]
 Count = Annotated[int, Field(strict=True, ge=0)]
-Scenario = Literal["healthy", "regression", "missing_ack", "missing_data"]
+Scenario = Literal["healthy", "regression", "missing_ack", "missing_data", "host_benchmark"]
 
 
 class Envelope(BaseModel):

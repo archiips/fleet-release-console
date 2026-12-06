@@ -5,12 +5,13 @@ import './styles.css';
 
 type Device = { id: string; kind: string; confirmed_version: string; requested_version: string | null; simulation?: { offline?: boolean } };
 type Rollout = {
-  id: string; status: string; reason: string | null; version: string;
+  id: string; scenario?: string; status: string; reason: string | null; version: string;
   baseline: string; canary: string; started_at: number; paused_at?: number; recovered_at?: number; recovery_reason?: string; investigation?: Investigation;
 };
 type Fleet = {
   active: Rollout | null;
   transport?: string;
+  benchmark_enabled?: boolean;
   devices: Record<string, Device>;
   commands: Dispatch[];
   events: (Evidence & { operation_id?: string })[];
@@ -140,11 +141,14 @@ function App() {
                 <option value="regression">Measured regression</option>
                 <option value="missing_ack">Missing acknowledgment</option>
                 <option value="missing_data">Missing measurement</option>
+                {fleet?.benchmark_enabled && <option value="host_benchmark">Live laptop benchmark</option>}
               </select>
-              <button disabled={!fleet || busy || submitting || !!connectionError}>Start rollout</button>
+              <button disabled={!fleet || busy || submitting || !!connectionError}>{scenario === 'host_benchmark' ? 'Test update' : 'Start rollout'}</button>
             </div>
           </form>
         </div>
+        {(scenario === 'host_benchmark' || rollout?.scenario === 'host_benchmark') &&
+          <p>The laptop measures the C++ workload as it runs. Virtual devices handle version confirmations.</p>}
         {rollout?.reason && <div className="incident-actions">
           <button type="button" disabled={investigating} onClick={() => void incidentAction('investigate')}>
             {investigating ? 'Investigating…' : 'Investigate incident'}

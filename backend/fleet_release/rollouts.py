@@ -2,6 +2,7 @@ from pathlib import Path
 from uuid import uuid4
 
 from . import simulator
+from .host_benchmark import MISS_LIMIT
 from .protocol import Command, parse_event
 from .storage import Storage
 
@@ -178,6 +179,33 @@ class Rollouts:
                 self._evaluate(state, command, now)
         return state
 
+    def receive_host_comparison(self, operation_id, records, now):
+        with self.storage.update() as state:
+            rollout = state["active"]
+            if not rollout or rollout["scenario"] != "host_benchmark" or rollout["status"] not in {
+                "observing", "verifying_recovery",
+            }:
+                return
+            command = state["commands"][-1]
+            if command["operation_id"] != operation_id:
+                return
+            recovery = rollout["status"] == "verifying_recovery"
+            run_id = operation_id if recovery else rollout["id"]
+            for role, device, version in (
+                ("baseline", rollout["baseline"], rollout["baseline_version"]),
+                ("candidate", rollout["canary"], command["configuration_version"]),
+            ):
+                stats, csv = records[role]
+                event = parse_event({
+                    "schema_version": 1, "kind": "measurement", "event_id": f"{run_id}:{role}",
+                    "device_id": device, "operation_id": operation_id, "configuration_version": version,
+                    "run_id": run_id, **{key: stats[key] for key in ("scheduled", "completed", "late")},
+                }).model_dump()
+                if not any(item["event_id"] == event["event_id"] for item in state["events"]):
+                    self._receive(state, event, now)
+                    state["events"][-1].update(source="host_benchmark", timing=stats, trace_csv=csv)
+            self._evaluate(state, command, now)
+
     def _evaluate(self, state, command, now):
         rollout = state["active"]
         policy = rollout["policy"]
@@ -193,7 +221,12 @@ class Rollouts:
         if baseline and candidate and baseline["scheduled"] == candidate["scheduled"]:
             baseline_misses = baseline["scheduled"] - baseline["completed"] + baseline["late"]
             candidate_misses = candidate["scheduled"] - candidate["completed"] + candidate["late"]
-            if (candidate_misses - baseline_misses) > policy["max_miss_increase"] * baseline["scheduled"]:
+            if rollout["scenario"] == "host_benchmark" and baseline_misses > MISS_LIMIT * baseline["scheduled"]:
+                if recovery:
+                    rollout.update(status="rollback_failed", recovery_reason="insufficient_recovery_evidence")
+                else:
+                    self._pause(rollout, "insufficient_evidence", now)
+            elif (candidate_misses - baseline_misses) > policy["max_miss_increase"] * baseline["scheduled"]:
                 if recovery:
                     rollout.update(status="rollback_failed", recovery_reason="recovery_regression")
                 else:

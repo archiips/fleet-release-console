@@ -66,3 +66,29 @@ To reproduce the required decision check locally after building the host target:
   ../build/firmware-host/fleet_host_benchmark ../build/benchmark-contract \
   --trials 1 --check-contract)
 ```
+
+## Run the benchmark from the live console
+
+Build the laptop executable using the CMake commands above. Stop any existing
+API server and start it again from the repository root:
+
+```sh
+(cd backend && FLEET_BENCHMARK_BINARY=../build/firmware-host/fleet_host_benchmark \
+  uv run --locked uvicorn fleet_release.api:app --host 127.0.0.1 --port 8000)
+```
+
+With the web dev server running, select **Live laptop benchmark** and click
+**Test update**. The service runs the same 84-reading input once with
+immediate processing and once with batching. The console uses those fresh
+measurements for the rollout decision. Open **Candidate measurement** to
+compare the p95 queue and processing times, and download the per-reading CSV.
+Approve rollback to collect a new baseline and a new run on the restored
+immediate-processing settings. Both CSVs remain available after reload.
+
+Version confirmations come from the in-process virtual devices. Benchmark
+results come from the host workload using its monotonic clock. This mode
+requires the in-process transport. When the executable fails or a matched
+pair is missing, the release waits for evidence and then pauses. A baseline
+that misses more than 5% of readings also holds the release for insufficient
+evidence. The console's existing rollout policy compares the candidate's
+deadline-miss rate with the baseline's.

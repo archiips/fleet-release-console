@@ -42,7 +42,7 @@ def ollama_json(schema, instructions, snapshot):
 
 def ollama(snapshot):
     return ollama_json(Report.model_json_schema(), (
-        "Explain this simulated rollout incident using only its supplied records. "
+        "Explain this rollout incident using only its supplied records. "
         "Cite record IDs and never infer a root cause that the evidence does not establish. "
         "The pause reason describes the observed symptom. Preserve uncertainty about its cause. "
         "If the record cannot explain the incident, say so and suggest a read-only check."
@@ -62,7 +62,7 @@ def investigate(state, *, generate=ollama):
                for record in commands]
     records += [
         {"id": event["event_id"], **{
-            key: event[key] for key in ("kind", "device_id", "configuration_version", "scheduled", "completed", "late")
+            key: event[key] for key in ("kind", "device_id", "configuration_version", "scheduled", "completed", "late", "source", "timing")
             if key in event
         }}
         for event in state["events"]
@@ -75,7 +75,7 @@ def investigate(state, *, generate=ollama):
         "target_ack_timeout": ("timeout",),
     }
     relevant_policy = {key: rollout["policy"][key] for key in policy_keys[reason]}
-    snapshot = {"source": "simulation", "reason": reason, "summary": summary,
+    snapshot = {"source": "laptop benchmark" if rollout["scenario"] == "host_benchmark" else "simulation", "reason": reason, "summary": summary,
                 "policy": relevant_policy, "records": records}
     outcome = {"rollout_id": rollout["id"], "summary": summary, "report": None}
     try:

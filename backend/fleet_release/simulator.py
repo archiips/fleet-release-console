@@ -21,7 +21,7 @@ def comparison(rollout, command, now, devices, *, recovery=False):
     if any(devices[key]["kind"] != "virtual" or devices[key].get("simulation", {}).get("offline")
            for key in (rollout["canary"], rollout["baseline"])):
         return []
-    if rollout["scenario"] == "missing_data" or now < rollout["observing_since"] + 1:
+    if rollout["scenario"] in {"missing_data", "host_benchmark"} or now < rollout["observing_since"] + 1:
         return []
     run_id = command["operation_id"] if recovery else rollout["id"]
     common = {

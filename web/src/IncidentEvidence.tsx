@@ -11,6 +11,8 @@ export type Evidence = {
   scheduled?: number;
   completed?: number;
   late?: number;
+  source?: string;
+  timing?: { p95_queue_us: number | null; p95_processing_us: number | null };
 };
 
 export type Dispatch = {
@@ -125,6 +127,15 @@ export function IncidentEvidence({ rollout, commands, events, citations = [], se
       </ol>
       {current?.record && <section className="evidence-record" aria-label="Selected record">
         <h3>{current.title}</h3>
+        {'source' in current.record && current.record.source === 'host_benchmark' && <>
+          <p>Measured on this laptop.
+            {current.record.timing?.p95_queue_us != null && ` p95 wait in queue: ${(current.record.timing.p95_queue_us / 1000).toFixed(2)} ms.`}
+            {current.record.timing?.p95_processing_us != null && ` p95 processing: ${current.record.timing.p95_processing_us} µs.`}
+          </p>
+          {current.record.accepted && <a href={`/api/benchmark/traces/${encodeURIComponent(current.record.event_id)}`}>
+            Download timing CSV
+          </a>}
+        </>}
         <pre>{JSON.stringify(current.record, null, 2)}</pre>
       </section>}
     </section>

@@ -18,6 +18,7 @@ and verify recovery.
 | See how a rollout pauses and recovers | Open the public demo and select **Send the update to one device**. The interactive 3D bench uses simulated devices and a saved investigation report. |
 | See what an average can hide | In the benchmark replay, select **Send 7 readings**. Across the captured laptop run, the new settings averaged 9.73 ms, while 36 of 84 readings missed their 10 ms deadline. |
 | Run your own rollout | Follow the quickstart below. The Python simulator runs locally with the React console and SQLite. |
+| Run a rollout on fresh laptop timings | Enable the [live laptop benchmark](docs/host-benchmark.md#run-the-benchmark-from-the-live-console), then test the update and download the traces from the console. |
 | Reproduce the performance experiment | Build the C++ workload, run matched trials, and inspect the CSVs using the [benchmark guide](docs/host-benchmark.md). |
 
 ![Benchmark replay showing seven readings finished on the old settings and three overdue on the new settings](docs/images/benchmark-queue.png)

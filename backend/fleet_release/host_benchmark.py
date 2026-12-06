@@ -52,16 +52,21 @@ def verdict(baseline, candidate):
     return "pass"
 
 
-def run_trial(binary, scenario, mode, output, *, scripted=False):
+def read_trial(binary, scenario, mode, *, scripted=False, timeout=10):
     command = [binary, scenario, mode]
     if scripted:
         command.append("--scripted-clock")
     trace = subprocess.run(
-        command, check=True, capture_output=True, text=True, timeout=10,
+        command, check=True, capture_output=True, text=True, timeout=timeout,
     ).stdout
     rows = list(csv.DictReader(io.StringIO(trace)))
     if not rows:
         raise ValueError(f"No readings for {scenario}/{mode}")
+    return trace, rows
+
+
+def run_trial(binary, scenario, mode, output, *, scripted=False):
+    trace, rows = read_trial(binary, scenario, mode, scripted=scripted)
     output.write_text(trace)
     return rows
 

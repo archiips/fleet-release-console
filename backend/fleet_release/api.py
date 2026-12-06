@@ -1,14 +1,17 @@
 import asyncio
+import logging
+import subprocess
 import os
 import time
 from contextlib import asynccontextmanager, suppress
 from pathlib import Path
 from typing import Literal
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Response
 from pydantic import BaseModel
 
 from .investigator import SUMMARIES, investigate
+from .live_benchmark import measure
 from .mqtt_transport import MqttTransport
 from .protocol import Scenario
 from .rollouts import ACTIVE, Rollouts
@@ -22,8 +25,18 @@ class SimulatorControl(BaseModel):
     action: Literal["delay_ack", "disconnect", "reconnect"]
 
 
-def create_app(path=None, *, mqtt_port=None):
+def public_state(state):
+    return {**state, "events": [
+        {key: value for key, value in event.items() if key != "trace_csv"}
+        for event in state["events"]
+    ]}
+
+
+def create_app(path=None, *, mqtt_port=None, benchmark_binary=None):
     path = Path(path or os.environ.get("FLEET_DB", "fleet.sqlite3"))
+
+    benchmark_binary = Path(benchmark_binary).resolve() if benchmark_binary else None
+    benchmark_enabled = benchmark_binary is not None and mqtt_port is None
 
     @asynccontextmanager
     async def lifespan(app):
@@ -33,12 +46,28 @@ def create_app(path=None, *, mqtt_port=None):
             transport.start()
 
         async def drive():
+            attempted_operation = None
             while True:
                 state = app.state.fleet.snapshot()
                 if state["active"] and state["active"]["status"] in ACTIVE:
                     state = app.state.fleet.tick(now=time.time(), simulate=transport is None)
                     if transport:
                         transport.publish_pending(state)
+                    rollout = state["active"]
+                    if (benchmark_enabled and rollout["scenario"] == "host_benchmark"
+                            and rollout["status"] in {"observing", "verifying_recovery"}):
+                        operation = state["commands"][-1]["operation_id"]
+                        if operation != attempted_operation:
+                            attempted_operation = operation
+                            try:
+                                records = await asyncio.to_thread(
+                                    measure, benchmark_binary,
+                                    recovery=rollout["status"] == "verifying_recovery",
+                                )
+                            except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError):
+                                logging.getLogger(__name__).exception("Laptop benchmark failed for %s", operation)
+                            else:
+                                app.state.fleet.receive_host_comparison(operation, records, now=time.time())
                 await asyncio.sleep(0.5 if transport else 0.2)
 
         worker = asyncio.create_task(drive())
@@ -59,19 +88,30 @@ def create_app(path=None, *, mqtt_port=None):
 
     @app.get("/api/fleet")
     def fleet():
-        return {**app.state.fleet.snapshot(), "transport": "mqtt" if mqtt_port is not None else "in-process"}
+        return {**public_state(app.state.fleet.snapshot()), "benchmark_enabled": benchmark_enabled,
+                "transport": "mqtt" if mqtt_port is not None else "in-process"}
+
+    @app.get("/api/benchmark/traces/{event_id}")
+    def trace(event_id: str):
+        for event in app.state.fleet.snapshot()["events"]:
+            if event["event_id"] == event_id and event["accepted"] and "trace_csv" in event:
+                return Response(event["trace_csv"], media_type="text/csv",
+                                headers={"Content-Disposition": 'attachment; filename="timing-trace.csv"'})
+        raise HTTPException(404, "No matching benchmark trace")
 
     @app.post("/api/rollouts", status_code=201)
     def start(body: StartRollout):
+        if body.scenario == "host_benchmark" and not benchmark_enabled:
+            raise HTTPException(409, "Enable the laptop benchmark with FLEET_BENCHMARK_BINARY")
         try:
-            return app.state.fleet.start(body.scenario, now=time.time())
+            return public_state(app.state.fleet.start(body.scenario, now=time.time()))
         except ValueError as error:
             raise HTTPException(409, str(error)) from error
 
     @app.post("/api/rollouts/{rollout_id}/rollback", status_code=202)
     def rollback(rollout_id: str):
         try:
-            return app.state.fleet.rollback(rollout_id, now=time.time())
+            return public_state(app.state.fleet.rollback(rollout_id, now=time.time()))
         except ValueError as error:
             raise HTTPException(409, str(error)) from error
 
@@ -98,4 +138,7 @@ def create_app(path=None, *, mqtt_port=None):
     return app
 
 
-app = create_app(mqtt_port=int(os.environ["FLEET_MQTT_PORT"]) if "FLEET_MQTT_PORT" in os.environ else None)
+app = create_app(
+    mqtt_port=int(os.environ["FLEET_MQTT_PORT"]) if "FLEET_MQTT_PORT" in os.environ else None,
+    benchmark_binary=os.environ.get("FLEET_BENCHMARK_BINARY"),
+)
