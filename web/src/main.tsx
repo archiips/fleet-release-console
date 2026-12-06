@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { IncidentEvidence, type Dispatch, type Evidence } from './IncidentEvidence';
+import { LiveBenchmarkReplay } from './LiveBenchmarkReplay';
 import './styles.css';
 
 type Device = { id: string; kind: string; confirmed_version: string; requested_version: string | null; simulation?: { offline?: boolean } };
@@ -82,6 +83,11 @@ function App() {
   const commands = fleet?.commands.filter(command => command.rollout_id === rollout?.id) ?? [];
   const operations = new Set(commands.map(command => command.operation_id));
   const evidence = fleet?.events.filter(event => event.operation_id && operations.has(event.operation_id)) ?? [];
+  const liveEvidence = evidence.filter(event => event.accepted && event.source === 'host_benchmark');
+  const candidate = liveEvidence.find(event => event.device_id === rollout?.canary && event.run_id === rollout.id);
+  const baseline = liveEvidence.find(event => event.device_id === rollout?.baseline &&
+    event.run_id === candidate?.run_id && event.operation_id === candidate?.operation_id);
+  const recovery = liveEvidence.findLast(event => event.device_id === rollout?.canary && event.run_id !== rollout.id);
   const report = investigation?.id === rollout?.id ? investigation?.result : rollout?.investigation;
   const canRollback = rollout?.status === 'paused' && rollout.reason === 'deadline_regression';
   const rolloutReason = rollout?.recovery_reason ?? rollout?.reason;
@@ -157,6 +163,8 @@ function App() {
         </div>}
         {(connectionError || actionError) && <p role="alert" className="error">{actionError || connectionError}</p>}
       </section>
+      {baseline && candidate && <LiveBenchmarkReplay key={candidate.event_id}
+        baseline={baseline.event_id} candidate={candidate.event_id} recovery={recovery?.event_id} />}
       {report && <section className="panel" aria-labelledby="report-title">
         <h2 id="report-title">Incident investigation</h2>
         {report.status === 'unavailable' && <p>Local model unavailable.</p>}

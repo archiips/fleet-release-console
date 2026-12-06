@@ -68,8 +68,18 @@ test('live laptop measurements pause the release and verify a fresh recovery', a
   expect(lines).toHaveLength(85);
   expect(lines[0]).toBe('scheduled_us,deadline_us,queue_us,processing_us,latency_us');
 
+  await page.getByRole('button', { name: 'Replay this run' }).click();
+  const replay = page.getByRole('region', { name: 'Replay this laptop run' });
+  await expect(replay.getByRole('heading', { name: 'New settings' })).toBeVisible();
+  await expect(replay.getByRole('button', { name: 'Show restored settings' })).toHaveCount(0);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await replay.getByRole('button', { name: 'Send 7 readings' }).click();
+  await expect(replay.getByText(/readings finished late on the new settings/)).toBeVisible();
+
   await page.getByRole('button', { name: 'Approve canary rollback' }).click();
   await expect(page.getByRole('heading', { name: 'Recovery verified' })).toBeVisible();
+  await replay.getByRole('button', { name: 'Show restored settings' }).click();
+  await expect(replay.getByRole('heading', { name: 'After rollback' })).toBeVisible();
   await page.reload();
   await page.getByRole('button', { name: 'Recovery measurement', exact: true }).click();
   const recoveryPath = await record.getByRole('link', { name: 'Download timing CSV' }).getAttribute('href');

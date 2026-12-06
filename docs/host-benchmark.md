@@ -83,7 +83,11 @@ immediate processing and once with batching. The console uses those fresh
 measurements for the rollout decision. Open **Candidate measurement** to
 compare the p95 queue and processing times, and download the per-reading CSV.
 Approve rollback to collect a new baseline and a new run on the restored
-immediate-processing settings. Both CSVs remain available after reload.
+immediate-processing settings. The CSVs remain available after reload.
+
+Choose **Replay this run** below the rollout controls to animate the timings
+from that rollout. **Send 7 readings** plays the selected reading group.
+After recovery, **Show restored settings** adds the post-rollback trace.
 
 Version confirmations come from the in-process virtual devices. Benchmark
 results come from the host workload using its monotonic clock. This mode
