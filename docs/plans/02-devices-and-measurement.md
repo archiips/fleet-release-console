@@ -56,7 +56,12 @@ firmware, and Wokwi checks remain pending.
   and version constant. A valid reply still advanced the rollout afterward.
 - `git diff --check` passed. No browser code changed.
 
-The Pico SDK entry point, UF2 image, Wokwi smoke check, actual USB integration,
-and physical measurements remain open. Host replay figures above are simulated
-timing outcomes. The bridge is ready to accept an opened serial stream and is
-not registered as a live device adapter yet.
+The [Pico benchmark entry point](../../firmware/README.md#build-and-flash-the-pico-2-w-benchmark)
+now builds a Pico 2 W UF2. Picotool confirmed RP2350 ARM, SDK 2.2.0, and USB
+standard input and output. The serial benchmark shares the laptop runner and
+captures the same arrivals in the same CSV format. Wokwi smoke, physical
+USB enumeration, dashboard protocol integration, and board timings remain open.
+The earlier three-reading test used a scripted clock. A separate three-trial
+laptop check with the shared runner measured 36 of 84 late readings in each
+batched burst and verified recovery in all three trials. The serial bridge
+remains separate from the live device adapter.
