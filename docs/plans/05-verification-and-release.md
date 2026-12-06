@@ -24,4 +24,15 @@ Make the release reproducible from a clean checkout and publish evidence for the
 
 **Evidence**
 
-Pending implementation.
+### Board-free pull request checkpoint
+
+The [benchmark guide](../host-benchmark.md#pull-request-verification) documents
+the GitHub Actions job, local reproduction, and downloadable evidence. The
+scripted C++ run checks healthy promotion, a burst regression, an inconclusive
+shared stall, and recovery. Separate wall-clock runs retain diagnostic timing.
+The same workflow runs the backend, MQTT, and browser suites.
+
+A local negative control forced the candidate to use the old batch behavior.
+The decision check exited with an error for the missing pause and kept the
+report and traces. The hosted job and physical Phase 2 gate are tracked
+separately. The Wokwi lane remains open.
