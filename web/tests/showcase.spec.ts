@@ -107,3 +107,15 @@ test('measured replay compares captured bursts and recovery on mobile', async ({
   await expect(benchmark.getByText('0 of 84 late')).toHaveCount(2);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 });
+
+test('benchmark scrubber shows overdue readings before they finish late', async ({ page }) => {
+  await page.goto('/project.html#measured');
+  const time = page.getByRole('slider', { name: 'Time in burst' });
+  const candidate = page.getByRole('list', { name: 'New settings reading states' });
+  await time.fill('15000');
+  await expect(candidate.locator('[data-state="Overdue"]')).toHaveCount(3);
+  await time.fill('27000');
+  await expect(candidate.locator('[data-state="Finished late"]')).toHaveCount(3);
+  await page.getByRole('button', { name: 'Play this burst' }).click();
+  await expect(page.getByRole('button', { name: 'Pause replay' })).toBeVisible();
+});

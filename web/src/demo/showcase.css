@@ -297,3 +297,15 @@
 .benchmark-track .benchmark-deadline { position: absolute; inset-block: -.2rem; border-left: 1px dashed #fff; }
 @keyframes benchmark-fill { from { transform: scaleX(0); } }
 @media (prefers-reduced-motion: reduce) { .benchmark-queue { animation: none; } }
+
+.benchmark-player { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-block: 1rem; }
+.benchmark-player input { flex: 1; min-width: 5rem; accent-color: #b8a2f7; }
+.benchmark-player output { min-width: 5.5ch; font-variant-numeric: tabular-nums; }
+.benchmark-device { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: .65rem; gap: .45rem; margin: .8rem 0; border: 1px solid #51466e; border-radius: .5rem; background: #141225; }
+.benchmark-device li { display: grid; justify-items: center; text-align: center; gap: .1rem; padding: .25rem .1rem; border: 1px solid #403955; border-bottom: 3px solid #322b48; border-radius: .25rem; background: #211c36; transition: background-color .18s, border-color .18s; }
+.benchmark-device li span { font-variant-numeric: tabular-nums; }
+.benchmark-device li small { font-size: .65rem; line-height: 1.2; min-height: 2.4em; }
+.benchmark-device li[data-state="Waiting"], .benchmark-device li[data-state="Processing"] { background: #352958; border-color: #aa91ef; }
+.benchmark-device li[data-state="On time"] { background: #173049; border-color: #8bc9f5; }
+.benchmark-device li[data-state="Overdue"], .benchmark-device li[data-state="Finished late"] { background: #462720; border-color: #ffad7a; }
+@media (prefers-reduced-motion: reduce) { .benchmark-device li { transition: none; } }
