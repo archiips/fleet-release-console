@@ -1,0 +1,73 @@
+name: Verify rollout
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: '3.13'
+      - name: Build and test the C++ workload
+        run: |
+          cmake -S firmware -B build/firmware-host -DFLEET_HOST_TESTS=ON -DFLEET_HOST_BENCHMARK=ON -DCMAKE_BUILD_TYPE=Release
+          cmake --build build/firmware-host --parallel
+          ctest --test-dir build/firmware-host --output-on-failure
+      - name: Verify rollout decisions on a scripted clock
+        working-directory: backend
+        run: |
+          set -o pipefail
+          uv run --locked python -m fleet_release.host_benchmark \
+            ../build/firmware-host/fleet_host_benchmark ../build/benchmark-contract \
+            --trials 1 --check-contract | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Collect diagnostic runner timings
+        if: ${{ !cancelled() }}
+        working-directory: backend
+        run: |
+          uv run --locked python -m fleet_release.host_benchmark \
+            ../build/firmware-host/fleet_host_benchmark ../build/benchmark-runner \
+            --trials 3 --verify-rollback
+      - name: Upload benchmark evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rollout-benchmark-evidence
+          path: |
+            build/benchmark-contract/
+            build/benchmark-runner/
+          if-no-files-found: warn
+      - name: Run backend and broker tests
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y mosquitto mosquitto-clients
+          FLEET_TEST_MQTT=1 uv run --project backend --locked python -m pytest backend/tests -q
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Build and test browser journeys
+        working-directory: web
+        run: |
+          npm ci
+          npm run build
+          npx playwright install --with-deps webkit
+          npm test
+      - name: Upload browser failure evidence
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-failures
+          path: web/test-results/
+          if-no-files-found: ignore

@@ -52,9 +52,12 @@ def verdict(baseline, candidate):
     return "pass"
 
 
-def run_trial(binary, scenario, mode, output):
+def run_trial(binary, scenario, mode, output, *, scripted=False):
+    command = [binary, scenario, mode]
+    if scripted:
+        command.append("--scripted-clock")
     trace = subprocess.run(
-        [binary, scenario, mode], check=True, capture_output=True, text=True, timeout=10,
+        command, check=True, capture_output=True, text=True, timeout=10,
     ).stdout
     rows = list(csv.DictReader(io.StringIO(trace)))
     if not rows:
@@ -119,7 +122,11 @@ def main():
                         help="Rerun paused trials on the old settings and measure recovery")
     parser.add_argument("--investigate", action="store_true",
                         help="Ask local Ollama for one follow-up and prompt before running it")
+    parser.add_argument("--check-contract", action="store_true",
+                        help="Use a scripted clock and enforce the expected release decisions")
     args = parser.parse_args()
+    if args.check_contract and args.investigate:
+        parser.error("--investigate requires measured host timing")
     if args.trials < 1:
         parser.error("--trials must be positive")
     args.output.mkdir(parents=True, exist_ok=False)
@@ -130,7 +137,8 @@ def main():
         for index in range(args.trials):
             order = MODES if index % 2 == 0 else MODES[::-1]
             rows = {
-                mode: run_trial(binary, scenario, mode, args.output / f"{scenario}-{index + 1}-{mode}.csv")
+                mode: run_trial(binary, scenario, mode, args.output / f"{scenario}-{index + 1}-{mode}.csv",
+                                scripted=args.check_contract)
                 for mode in order
             }
             if schedule(rows["immediate"]) != schedule(rows["batched"]):
@@ -144,9 +152,10 @@ def main():
                 "average_only": "pass" if mean is not None and mean <= deadline else "pause",
                 "deadline_gate": decision,
             }
-            if args.verify_rollback and decision == "pause":
+            if (args.verify_rollback or args.check_contract) and decision == "pause":
                 recovery_rows = run_trial(
                     binary, scenario, "immediate", args.output / f"{scenario}-{index + 1}-recovery.csv",
+                    scripted=args.check_contract,
                 )
                 if schedule(recovery_rows) != schedule(rows["immediate"]):
                     raise ValueError(f"Unmatched recovery schedule in {scenario}, trial {index + 1}")
@@ -157,7 +166,19 @@ def main():
             pairs.append(pair)
         results[scenario] = pairs
 
-    report = {"host_timing": True, "miss_limit": MISS_LIMIT, "scenarios": results}
+    expected = {"steady": "pass", "burst": "pause", "shared-stall": "inconclusive"}
+    report = {"host_timing": not args.check_contract, "miss_limit": MISS_LIMIT, "scenarios": results}
+    if args.check_contract:
+        failures = []
+        for scenario, pairs in results.items():
+            for pair in pairs:
+                if pair["deadline_gate"] != expected[scenario]:
+                    failures.append(f"{scenario} trial {pair['trial']}: expected {expected[scenario]}")
+                if scenario == "burst" and (
+                    pair["average_only"] != "pass" or not pair.get("recovery", {}).get("verified")
+                ):
+                    failures.append(f"burst trial {pair['trial']}: expected average-only pass and recovery")
+        report["contract"] = {"expected": expected, "failures": failures}
     (args.output / "report.json").write_text(json.dumps(report, indent=2) + "\n")
     if args.investigate:
         paused = next((pair for pair in results["burst"] if pair["deadline_gate"] == "pause"), None)
@@ -171,6 +192,8 @@ def main():
             f"{pair['average_only']}/{pair['deadline_gate']}" for pair in pairs
         ))
     print(f"Decisions shown as average-only/deadline-gate. Traces and report: {args.output}")
+    if args.check_contract and failures:
+        raise SystemExit("\n".join(failures))
 
 
 if __name__ == "__main__":

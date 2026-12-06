@@ -44,3 +44,25 @@ Start local Ollama with an installed model. From the repository root:
 The model receives measured summary statistics and proposes one of two experiments. It can repeat the candidate to check reproducibility, or restore the previous batch size and replay the same arrivals. The CLI displays the proposal and runs it only after the operator types `yes`. Python calculates the result, validates the matching schedule, and saves `burst-followup.csv` alongside the report. A declined or unavailable proposal leaves the original benchmark results available.
 
 In a local smoke run, `phi4-mini:latest` proposed restoring the batch size. After approval, the workload completed all 84 readings on time. This run checks the integration and the approval flow. Model experiment selection can vary.
+
+## Pull request verification
+
+GitHub Actions runs the same C++ workload on a scripted clock. The check must
+pass the steady case, pause the batched burst, withhold judgment after a shared
+stall, and verify the old settings in a fresh recovery run. It also checks
+that the average-only rule misses the scripted burst regression.
+
+The Actions run summary shows the decisions. Download
+`rollout-benchmark-evidence` from the run to inspect the CSVs and reports.
+`benchmark-contract/` contains scripted inputs and timings.
+`benchmark-runner/` contains three wall-clock trials for diagnosis. Their
+timing decisions are recorded for review and are independent of the
+scripted-clock assertions. Both datasets come from runner workloads.
+
+To reproduce the required decision check locally after building the host target:
+
+```sh
+(cd backend && uv run --locked python -m fleet_release.host_benchmark \
+  ../build/firmware-host/fleet_host_benchmark ../build/benchmark-contract \
+  --trials 1 --check-contract)
+```
