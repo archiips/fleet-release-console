@@ -3,6 +3,7 @@ from uuid import uuid4
 
 from . import simulator
 from .host_benchmark import MISS_LIMIT
+from .live_benchmark import settings
 from .protocol import Command, parse_event
 from .storage import Storage
 
@@ -49,6 +50,8 @@ class Rollouts:
                 "policy": {"min_samples": 20, "max_miss_increase": 0.1, "timeout": TIMEOUT},
                 "started_at": now,
             }
+            if scenario == "host_benchmark":
+                state["active"]["benchmark_settings"] = settings()
             self._dispatch(state, "pico-01", now)
         return state
 

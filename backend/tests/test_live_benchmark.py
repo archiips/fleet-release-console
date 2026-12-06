@@ -1,3 +1,7 @@
+import io
+import json
+from zipfile import ZipFile
+
 from fastapi.testclient import TestClient
 
 from fleet_release.api import create_app
@@ -59,3 +63,50 @@ def test_rollback_requires_a_new_matched_live_pair(tmp_path):
     assert state["active"]["status"] == "recovered"
     assert state["events"][-1]["run_id"] == recovery_operation
     assert state["events"][-1]["trace_csv"] == "recovery trace"
+
+def test_benchmark_report_exports_only_selected_rollout(tmp_path):
+    path = tmp_path / "fleet.sqlite3"
+    with TestClient(create_app(path)) as client:
+        assert client.get("/api/rollouts/unknown/benchmark-report").status_code == 404
+
+    fleet = Rollouts(path)
+    state = fleet.start("host_benchmark", now=0)
+    rollout_id = state["active"]["id"]
+    operation = state["commands"][-1]["operation_id"]
+    started = state["active"]["started_at"]
+    fleet.tick(now=started + 1)
+    stats = {"scheduled": 84, "completed": 84, "late": 0}
+    baseline = (stats, "old trace\n")
+    candidate = ({**stats, "late": 36}, "new trace\n")
+    fleet.receive_host_comparison(operation, {"baseline": baseline, "candidate": candidate}, now=started + 2)
+    report_url = f"/api/rollouts/{rollout_id}/benchmark-report"
+    with TestClient(create_app(path)) as client:
+        response = client.get(report_url)
+        assert response.status_code == 200
+        assert response.headers["content-type"] == "application/zip"
+        with ZipFile(io.BytesIO(response.content)) as archive:
+            assert set(archive.namelist()) == {"report.json", "baseline.csv", "candidate.csv"}
+            report = json.loads(archive.read("report.json"))
+            assert report["rollout"]["reason"] == "deadline_regression"
+            assert report["settings"]["batch_size"]["candidate"] == 4
+            assert report["measurements"]["candidate"]["late"] == 36
+
+    command = fleet.rollback(rollout_id, now=started + 3)["commands"][-1]
+    fleet.tick(now=started + 4)
+    fleet.receive_host_comparison(command["operation_id"], {
+        "baseline": (stats, "fresh baseline\n"), "candidate": (stats, "restored trace\n"),
+    }, now=started + 5)
+    another = fleet.start("healthy", now=started + 6)["active"]["id"]
+    with TestClient(create_app(path)) as client:
+        response = client.get(report_url)
+        assert client.get(f"/api/rollouts/{another}/benchmark-report").status_code == 404
+        with ZipFile(io.BytesIO(response.content)) as archive:
+            assert set(archive.namelist()) == {
+                "report.json", "baseline.csv", "candidate.csv", "recovery-baseline.csv", "recovery.csv",
+            }
+            assert archive.read("candidate.csv") == b"new trace\n"
+            assert archive.read("recovery-baseline.csv") == b"fresh baseline\n"
+            assert archive.read("recovery.csv") == b"restored trace\n"
+            report = json.loads(archive.read("report.json"))
+            assert report["rollout"]["id"] == rollout_id
+            assert report["rollout"]["status"] == "recovered"

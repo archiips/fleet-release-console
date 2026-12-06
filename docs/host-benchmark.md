@@ -96,3 +96,12 @@ pair is missing, the release waits for evidence and then pauses. A baseline
 that misses more than 5% of readings also holds the release for insufficient
 evidence. The console's existing rollout policy compares the candidate's
 deadline-miss rate with the baseline's.
+
+### Download a rollout report
+
+After the first matched comparison, choose **Download run report** next to
+**Replay this run**. The ZIP contains the original baseline and candidate
+CSVs. Download it again after recovery to include the new recovery baseline and
+restored-settings CSV. `report.json` records the decision, policy, benchmark
+settings, commands, and measurement summaries. Use the reproduction commands
+above to rerun the same workload on another laptop.

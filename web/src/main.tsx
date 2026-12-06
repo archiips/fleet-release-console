@@ -163,7 +163,7 @@ function App() {
         </div>}
         {(connectionError || actionError) && <p role="alert" className="error">{actionError || connectionError}</p>}
       </section>
-      {baseline && candidate && <LiveBenchmarkReplay key={candidate.event_id}
+      {rollout && baseline && candidate && <LiveBenchmarkReplay key={candidate.event_id} rolloutId={rollout.id}
         baseline={baseline.event_id} candidate={candidate.event_id} recovery={recovery?.event_id} />}
       {report && <section className="panel" aria-labelledby="report-title">
         <h2 id="report-title">Incident investigation</h2>

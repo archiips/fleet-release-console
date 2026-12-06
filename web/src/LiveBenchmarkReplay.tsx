@@ -3,7 +3,7 @@ import { MeasuredReplay } from './demo/MeasuredReplay';
 
 type Capture = { baseline: string; candidate: string; recovery?: string };
 
-export function LiveBenchmarkReplay({ baseline, candidate, recovery }: Capture) {
+export function LiveBenchmarkReplay({ rolloutId, baseline, candidate, recovery }: Capture & { rolloutId: string }) {
   const [opened, setOpened] = useState(false);
   const [traces, setTraces] = useState<Capture>();
   const [error, setError] = useState(false);
@@ -28,9 +28,11 @@ export function LiveBenchmarkReplay({ baseline, candidate, recovery }: Capture) 
   }, [opened, baseline, candidate, recovery]);
 
   return <div className="panel">
-    <button type="button" aria-expanded={opened} onClick={() => { setError(false); setOpened(!opened); }}>
+    <div className="controls"><button type="button" aria-expanded={opened} onClick={() => { setError(false); setOpened(!opened); }}>
       {opened ? 'Hide run replay' : 'Replay this run'}
     </button>
+    <a href={`/api/rollouts/${encodeURIComponent(rolloutId)}/benchmark-report`}>Download run report</a>
+    </div>
     {opened && (error ? <p role="alert">Couldn’t load the captured timings. Close the replay and try again.</p>
       : traces ? <div className="live-benchmark-replay"><MeasuredReplay traces={traces} /></div>
       : <p role="status">Loading timing traces…</p>)}

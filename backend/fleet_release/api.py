@@ -11,7 +11,7 @@ from fastapi import FastAPI, HTTPException, Response
 from pydantic import BaseModel
 
 from .investigator import SUMMARIES, investigate
-from .live_benchmark import measure
+from .live_benchmark import measure, report_archive
 from .mqtt_transport import MqttTransport
 from .protocol import Scenario
 from .rollouts import ACTIVE, Rollouts
@@ -98,6 +98,15 @@ def create_app(path=None, *, mqtt_port=None, benchmark_binary=None):
                 return Response(event["trace_csv"], media_type="text/csv",
                                 headers={"Content-Disposition": 'attachment; filename="timing-trace.csv"'})
         raise HTTPException(404, "No matching benchmark trace")
+
+    @app.get("/api/rollouts/{rollout_id}/benchmark-report")
+    def benchmark_report(rollout_id: str):
+        archive = report_archive(app.state.fleet.snapshot(), rollout_id)
+        if archive is None:
+            raise HTTPException(404, "No matched benchmark report for this rollout")
+        return Response(archive, media_type="application/zip", headers={
+            "Content-Disposition": f'attachment; filename="fleet-run-{rollout_id}.zip"',
+        })
 
     @app.post("/api/rollouts", status_code=201)
     def start(body: StartRollout):
