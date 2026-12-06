@@ -28,13 +28,27 @@ export function MeasuredReplay() {
   const [playing, setPlaying] = useState(false);
   const start = burst * 36000;
   const duration = 27000;
+  const compared = runs.slice(0, showRecovery ? 3 : 2).map(run => ({
+    ...run, readingsInGroup: run.readings.filter(row => Math.floor(row.scheduled / 36000) === burst),
+  }));
+  const candidate = compared[1].readingsInGroup;
+  const waiting = candidate.filter(row => {
+    const age = elapsed - (row.scheduled - start);
+    return age >= 0 && age < row.queue;
+  }).length;
+  const overdue = candidate.filter(row => {
+    const age = elapsed - (row.scheduled - start);
+    return age > row.deadline && age < row.latency;
+  }).length;
+  const late = candidate.filter(row => row.latency > row.deadline &&
+    elapsed >= row.scheduled - start + row.latency).length;
 
   useEffect(() => {
     if (!playing) return;
     const origin = performance.now();
     let frame: number;
     const animate = (now: number) => {
-      const time = Math.min(duration, Math.floor((now - origin) * 8));
+      const time = Math.min(duration, Math.floor((now - origin) * 5));
       setElapsed(time);
       if (time < duration) frame = requestAnimationFrame(animate);
       else setPlaying(false);
@@ -54,55 +68,73 @@ export function MeasuredReplay() {
 
   return <section className="project-details benchmark-replay" id="measured" aria-labelledby="measured-heading">
     <h2 id="measured-heading">What the average missed</h2>
-    <p>These timings came from the C++ workload running on a laptop. Both settings received the same 84 scheduled readings. Each reading had 10 ms to finish.</p>
+    <p>Seven sensor readings arrive almost together. The old settings handle each one as it arrives. The new settings wait for groups of four, so the last three get stuck waiting for a fourth.</p>
     <div className="benchmark-controls">
-      <label htmlFor="benchmark-burst">Burst</label>
-      <select id="benchmark-burst" value={burst} onChange={event => {
-        setPlaying(false);
-        setElapsed(0);
-        setBurst(Number(event.target.value));
-      }}>
-        {burstTimes.map(index => <option key={index} value={index}>{index + 1} of {burstTimes.length}</option>)}
-      </select>
-      <button className="secondary" type="button" aria-pressed={showRecovery}
-        onClick={() => setShowRecovery(!showRecovery)}>{showRecovery ? 'Hide recovery run' : 'Compare after rollback'}</button>
-    </div>
-    <div className="benchmark-player">
-      <button className="secondary" type="button" onClick={playing ? () => setPlaying(false) : play}>
-        {playing ? 'Pause replay' : 'Play this burst'}
+      <button className="benchmark-send" type="button" onClick={playing ? () => setPlaying(false) : play}>
+        {playing ? 'Pause replay' : elapsed === 0 ? 'Send 7 readings' : 'Replay the 7 readings'}
       </button>
-      <label htmlFor="benchmark-time">Time in burst</label>
-      <input id="benchmark-time" type="range" min={0} max={duration} step={1} value={elapsed}
-        aria-valuetext={`${ms(elapsed)} milliseconds`}
-        onChange={event => {
-          setPlaying(false);
-          setElapsed(Number(event.target.value));
-        }} />
-      <output htmlFor="benchmark-time">{ms(elapsed)} ms</output>
+      <button className="secondary" type="button" aria-pressed={showRecovery}
+        onClick={() => setShowRecovery(!showRecovery)}>{showRecovery ? 'Hide restored settings' : 'Show restored settings'}</button>
     </div>
-    <p>Play or drag the timeline to see which readings are still waiting as their deadlines pass.</p>
-    <p>Each bar starts when a reading is due. The bar shows how long it waited and ran. The dashed line marks the 10 ms deadline.</p>
+    <p className="benchmark-story">{overdue
+      ? `${overdue} readings passed their 10 ms deadline while waiting.`
+      : late ? `${late} readings finished late on the new settings.`
+      : waiting ? 'The new settings are holding readings in the queue.'
+      : elapsed ? 'Both settings are processing the same incoming readings.'
+      : 'Follow the numbered readings from arrival to the waiting area and out to the results.'}</p>
     <div className="benchmark-runs">
-      {runs.slice(0, showRecovery ? 3 : 2).map(run => {
+      {compared.map(run => {
         const misses = run.readings.filter(row => row.latency > row.deadline).length;
         const mean = run.readings.reduce((total, row) => total + row.latency, 0) / run.readings.length;
-        const readings = run.readings.filter(row => Math.floor(row.scheduled / 36000) === burst);
         return <article key={run.label}>
           <h3>{run.label}</h3>
-          <p><strong>{misses} of {run.readings.length} late</strong> · {ms(mean)} ms average</p>
-          <ul className="benchmark-device" aria-label={`${run.label} reading states`}>
-            {readings.map((row, index) => {
+          <p><strong>{misses} of {run.readings.length} late</strong> · {ms(mean)} ms average across the full run</p>
+          <div className="benchmark-zones" aria-hidden="true"><span>Incoming</span><span>Waiting to run</span><span>Finished</span></div>
+          <ul className="benchmark-conveyor" aria-label={`${run.label} reading states`}>
+            <li className="benchmark-chip" aria-hidden="true"><span /></li>
+            {run.readingsInGroup.map((row, index) => {
               const age = elapsed - (row.scheduled - start);
-              const state = age < 0 ? 'Upcoming' : age >= row.latency
-                ? row.latency > row.deadline ? 'Finished late' : 'On time'
-                : age > row.deadline ? 'Overdue' : age >= row.queue ? 'Processing' : 'Waiting';
-              return <li key={row.scheduled} data-state={state} aria-label={`Reading ${index + 1}: ${state}`}>
-                <span>{index + 1}</span><small>{state}</small>
-              </li>;
+              const complete = age >= row.latency;
+              const missed = row.latency > row.deadline;
+              const state = age < 0 ? 'Upcoming' : complete ? (missed ? 'Finished late' : 'On time')
+                : age > row.deadline ? 'Overdue' : 'Waiting';
+              const lane = age < 0 ? 0 : complete ? 2 : 1;
+              const left = [2, 34, 74][lane] + (index % 4) * 5.8;
+              return <li key={row.scheduled} className="benchmark-token" data-state={state}
+                aria-label={`Reading ${index + 1}: ${state}`}
+                style={{left: `${left}%`, top: index < 4 ? '25%' : '61%'}}>{index + 1}</li>;
             })}
           </ul>
-          <ol key={burst} className="benchmark-bars" aria-label={`Readings in burst ${burst + 1}`}>
-            {readings.map(row => <li key={row.scheduled} aria-label={
+        </article>;
+      })}
+    </div>
+    <p className="benchmark-caption">Slow-motion replay of real laptop timings. Blue finished on time. Orange missed the deadline.</p>
+    <details className="technical-evidence benchmark-details">
+      <summary>Explore timing details and download CSVs</summary>
+      <div className="benchmark-player">
+        <label htmlFor="benchmark-burst">Reading group</label>
+        <select id="benchmark-burst" value={burst} onChange={event => {
+          setPlaying(false);
+          setElapsed(0);
+          setBurst(Number(event.target.value));
+        }}>
+          {burstTimes.map(index => <option key={index} value={index}>{index + 1} of {burstTimes.length}</option>)}
+        </select>
+        <label htmlFor="benchmark-time">Time in group</label>
+        <input id="benchmark-time" type="range" min={0} max={duration} step={1} value={elapsed}
+          aria-valuetext={`${ms(elapsed)} milliseconds`}
+          onChange={event => {
+            setPlaying(false);
+            setElapsed(Number(event.target.value));
+          }} />
+        <output htmlFor="benchmark-time">{ms(elapsed)} ms</output>
+      </div>
+      <p>The dashed line marks each reading’s 10 ms deadline. The bars show how long each reading waited and ran.</p>
+      <div className="benchmark-runs">
+      {compared.map(run => <article key={run.label}>
+          <h3>{run.label}</h3>
+          <ol key={burst} className="benchmark-bars" aria-label={`Readings in group ${burst + 1}`}>
+            {run.readingsInGroup.map(row => <li key={row.scheduled} aria-label={
               `Waited ${ms(row.queue)} ms, processed in ${row.processing} microseconds, ${row.latency > row.deadline ? 'late' : 'on time'}`
             }>
               <span className="benchmark-track" aria-hidden="true" data-late={row.latency > row.deadline}>
@@ -115,8 +147,8 @@ export function MeasuredReplay() {
           </ol>
           <a download={run.label.toLowerCase().replaceAll(' ', '-') + '.csv'}
             href={`data:text/csv;charset=utf-8,${encodeURIComponent(run.csv)}`}>Download timing trace</a>
-        </article>;
-      })}
-    </div>
+        </article>)}
+      </div>
+    </details>
   </section>;
 }

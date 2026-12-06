@@ -301,11 +301,17 @@
 .benchmark-player { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-block: 1rem; }
 .benchmark-player input { flex: 1; min-width: 5rem; accent-color: #b8a2f7; }
 .benchmark-player output { min-width: 5.5ch; font-variant-numeric: tabular-nums; }
-.benchmark-device { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: .65rem; gap: .45rem; margin: .8rem 0; border: 1px solid #51466e; border-radius: .5rem; background: #141225; }
-.benchmark-device li { display: grid; justify-items: center; text-align: center; gap: .1rem; padding: .25rem .1rem; border: 1px solid #403955; border-bottom: 3px solid #322b48; border-radius: .25rem; background: #211c36; transition: background-color .18s, border-color .18s; }
-.benchmark-device li span { font-variant-numeric: tabular-nums; }
-.benchmark-device li small { font-size: .65rem; line-height: 1.2; min-height: 2.4em; }
-.benchmark-device li[data-state="Waiting"], .benchmark-device li[data-state="Processing"] { background: #352958; border-color: #aa91ef; }
-.benchmark-device li[data-state="On time"] { background: #173049; border-color: #8bc9f5; }
-.benchmark-device li[data-state="Overdue"], .benchmark-device li[data-state="Finished late"] { background: #462720; border-color: #ffad7a; }
-@media (prefers-reduced-motion: reduce) { .benchmark-device li { transition: none; } }
+.benchmark-send { padding: .7rem 1.05rem; border: 1px solid #b79eea; border-radius: .5rem; color: #fff; background: #493570; font: inherit; font-weight: 700; cursor: pointer; }
+.benchmark-story { min-block-size: 2lh; }
+.benchmark-zones { display: grid; grid-template-columns: 32% 40% 28%; gap: 0; color: #dcd0ef; font-size: .8rem; margin-top: 1rem; }
+.benchmark-conveyor { position: relative; list-style: none; margin: .4rem 0; padding: 0; height: 5.4rem; border: 1px solid #564973; border-radius: .45rem; background: repeating-linear-gradient(0deg, transparent 0 19px, #7065a321 20px 21px), linear-gradient(110deg, #192745, #282043 68%, #193050); box-shadow: 0 .28rem #131023, 0 .38rem #504465; }
+.benchmark-chip { position: absolute; inset: 14% 29% 12% 60%; background: linear-gradient(140deg, #68589a, #2b2449); border: 1px solid #9c86cd; border-bottom: .28rem solid #1a1431; border-radius: .2rem; transform: skewY(-9deg); }
+.benchmark-chip span { position: absolute; inset: 20%; border: 1px solid #c3adee; background: #4a3b6b; }
+.benchmark-token { position: absolute; display: grid; place-items: center; width: 5.3%; height: 24%; border: 1px solid #b79cfc; border-bottom-width: 3px; border-radius: .2rem; background: #523b80; color: #fff; font-size: clamp(.6rem, 1.2vw, .8rem); line-height: 1; transition: left .28s ease, background-color .18s, border-color .18s; }
+.benchmark-token[data-state="Upcoming"] { background: #252541; border-color: #7c7497; }
+.benchmark-token[data-state="On time"] { background: #145078; border-color: #8bc9f5; }
+.benchmark-token[data-state="Overdue"], .benchmark-token[data-state="Finished late"] { background: #9e492b; border-color: #ffad7a; }
+.benchmark-caption { margin-top: 1rem; }
+.benchmark-details .benchmark-player { padding-top: .5rem; }
+.benchmark-details select { color: inherit; background: #211a33; padding: .3rem; }
+@media (prefers-reduced-motion: reduce) { .benchmark-token { transition: none; } }

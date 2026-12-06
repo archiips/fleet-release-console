@@ -100,9 +100,11 @@ test('measured replay compares captured bursts and recovery on mobile', async ({
   await page.goto('/project.html#measured');
   const benchmark = page.getByRole('region', { name: 'What the average missed' });
   await expect(benchmark.getByText('36 of 84 late')).toBeVisible();
-  await benchmark.getByRole('combobox', { name: 'Burst', exact: true }).selectOption('1');
-  await expect(benchmark.getByRole('list', { name: 'Readings in burst 2' })).toHaveCount(2);
-  await benchmark.getByRole('button', { name: 'Compare after rollback' }).click();
+  await benchmark.getByText('Explore timing details and download CSVs').click();
+  await benchmark.getByRole('combobox', { name: 'Reading group', exact: true }).selectOption('1');
+  await expect(benchmark.getByRole('list', { name: 'Readings in group 2' })).toHaveCount(2);
+  await benchmark.getByText('Explore timing details and download CSVs').click();
+  await benchmark.getByRole('button', { name: 'Show restored settings' }).click();
   await expect(benchmark.getByRole('heading', { name: 'After rollback' })).toBeVisible();
   await expect(benchmark.getByText('0 of 84 late')).toHaveCount(2);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
@@ -110,12 +112,13 @@ test('measured replay compares captured bursts and recovery on mobile', async ({
 
 test('benchmark scrubber shows overdue readings before they finish late', async ({ page }) => {
   await page.goto('/project.html#measured');
-  const time = page.getByRole('slider', { name: 'Time in burst' });
+  await page.getByText('Explore timing details and download CSVs').click();
+  const time = page.getByRole('slider', { name: 'Time in group' });
   const candidate = page.getByRole('list', { name: 'New settings reading states' });
   await time.fill('15000');
   await expect(candidate.locator('[data-state="Overdue"]')).toHaveCount(3);
   await time.fill('27000');
   await expect(candidate.locator('[data-state="Finished late"]')).toHaveCount(3);
-  await page.getByRole('button', { name: 'Play this burst' }).click();
+  await page.getByRole('button', { name: 'Replay the 7 readings' }).click();
   await expect(page.getByRole('button', { name: 'Pause replay' })).toBeVisible();
 });
