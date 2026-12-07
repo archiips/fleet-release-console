@@ -10,6 +10,7 @@ from typing import Literal
 from fastapi import FastAPI, HTTPException, Response
 from pydantic import BaseModel
 
+from .inference_api import router as inference_router
 from .investigator import SUMMARIES, investigate
 from .live_benchmark import measure, report_archive
 from .mqtt_transport import MqttTransport
@@ -26,7 +27,7 @@ class SimulatorControl(BaseModel):
 
 
 def public_state(state):
-    return {**state, "events": [
+    return {**{key: value for key, value in state.items() if key != "inference_reports"}, "events": [
         {key: value for key, value in event.items() if key != "trace_csv"}
         for event in state["events"]
     ]}
@@ -81,6 +82,7 @@ def create_app(path=None, *, mqtt_port=None, benchmark_binary=None):
                 transport.close()
 
     app = FastAPI(lifespan=lifespan)
+    app.include_router(inference_router)
 
     @app.get("/api/health")
     def health():

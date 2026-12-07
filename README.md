@@ -101,6 +101,9 @@ The simulator, laptop benchmark, and local model integration have been exercised
 The Pico 2 W image builds, and the USB capture tool has been tested using a
 virtual serial port. Physical boot, board timings, and a mixed-fleet rollout
 remain open. See the [Phase 2 checklist](docs/plans/02-devices-and-measurement.md).
+The [GPU inference guide](docs/gpu-inference.md) covers the local simulated
+walkthrough, single-GPU benchmark, and CUDA C++ operator experiment. The
+[Phase 6 checklist](docs/plans/06-gpu-inference-validation.md) tracks verification.
 
 <details>
 <summary>Build the showcase and component credits</summary>

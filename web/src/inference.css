@@ -1,0 +1,11 @@
+.inference-review .controls { align-items: center; margin-block: .85rem; }
+.inference-review .controls label { margin: 0; }
+.inference-review input[type="file"] { display: block; max-width: 100%; }
+.inference-replay { padding: 1rem; border-radius: .7rem; background: #152239; color: #edf5ff; margin-block: 1rem; }
+.inference-replay h3 { margin-top: 0; }
+.inference-replay p { color: #c1d2eb; }
+.inference-lane { margin-top: .8rem; display: grid; grid-template-columns: 1fr auto; gap: .2rem .5rem; }
+.inference-track { grid-column: 1 / -1; position: relative; height: 1.7rem; border: 1px solid #597092; border-radius: .25rem; background: #192e48; box-shadow: 0 .22rem #0c1728; }
+.inference-track i { position: absolute; top: .35rem; width: .45rem; height: .9rem; border: 1px solid #7594b9; border-radius: .12rem; transform: translateX(-50%); }
+.inference-track i[data-arrived="true"] { background: #87deff; box-shadow: 0 0 .45rem #87deff; }
+.inference-track i:nth-child(2n) { top: .6rem; }

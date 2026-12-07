@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { IncidentEvidence, type Dispatch, type Evidence } from './IncidentEvidence';
 import { LiveBenchmarkReplay } from './LiveBenchmarkReplay';
+import { InferenceReview } from './InferenceReview';
 import './styles.css';
 
 type Device = { id: string; kind: string; confirmed_version: string; requested_version: string | null; simulation?: { offline?: boolean } };
@@ -129,7 +130,7 @@ function App() {
       <header>
         <p className="eyebrow">RELEASE OPERATIONS</p>
         <h1>Fleet Release Console</h1>
-        <p><a href="./project.html">Project overview and demo</a></p>
+        <p><a href="./project.html">Project overview and demo</a> · <a href="#inference">GPU inference validation</a></p>
         <p>Stage configuration changes and compare a virtual canary with the baseline.
           {fleet?.transport === 'mqtt' && ' Device messages use local MQTT.'}</p>
       </header>
@@ -216,6 +217,7 @@ function App() {
           ))}</ul>
         )}
       </section>}
+      <InferenceReview />
     </main>
   );
 }

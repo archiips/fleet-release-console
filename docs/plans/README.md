@@ -21,8 +21,9 @@ Use three virtual devices first, then two USB-connected Pico 2 boards and a mixe
 | [3. Local AI investigator](03-local-investigator.md) | Ollama reports tied to persisted incident evidence | Known causes and ambiguous cases have a scored evaluation. Rollback still works when the model is offline. |
 | [4. Fleet messaging and scenarios](04-fleet-messaging.md) | Mosquitto transport, Node-RED simulation controls, mixed fleet | A restarted service and duplicate or late messages leave one consistent rollout history. |
 | [5. Verification and release](05-verification-and-release.md) | Reproducible simulator setup, CI, hardware evidence, and demo | A clean checkout follows the documented workflow and independently reproduces the simulator checks. |
+| [6. GPU inference release validation](06-gpu-inference-validation.md) | Single-GPU inference comparison, evidence replay, and a CUDA C++ operator experiment | Reproduce a measured release decision and report separate operator and application results. |
 
-Advance after the current phase gate passes. The Phase 1 flow is the first usable milestone. Later phases preserve that simulator path.
+Advance after the current phase gate passes. The Phase 1 flow is the first usable milestone. Later phases preserve that simulator path. Phase 6 can begin with CPU-only fixtures while the Phase 2 Pico hardware gate is open.
 
 ## Architecture and planned locations
 
