@@ -1,0 +1,162 @@
+[
+  {
+    "split": "development",
+    "case": {
+      "schema_version": 1,
+      "id": "dev-queue",
+      "run": "dev-queue-run",
+      "provenance": "Synthetic",
+      "log_offset_ms": 0,
+      "traces": [
+        {
+          "id": "dev-queue-trace",
+          "run": "dev-queue-run",
+          "at_ms": 1000,
+          "text": "Admission followed a 1s wait",
+          "request_id": "req-1"
+        }
+      ],
+      "logs": [
+        {
+          "id": "dev-queue-log",
+          "run": "dev-queue-run",
+          "at_ms": 1000,
+          "text": "Queue saturation reported",
+          "request_id": null
+        }
+      ]
+    }
+  },
+  {
+    "split": "holdout",
+    "case": {
+      "schema_version": 1,
+      "id": "t4-engine",
+      "run": "t4-engine-run",
+      "provenance": "Phase 6 T4 log excerpt; request timing reconstructed for the fixture",
+      "log_offset_ms": 0,
+      "traces": [
+        {
+          "id": "t4-engine-trace",
+          "run": "t4-engine-run",
+          "at_ms": 1000,
+          "text": "Stream ended without a terminal frame",
+          "request_id": "req-1"
+        }
+      ],
+      "logs": [
+        {
+          "id": "t4-engine-log",
+          "run": "t4-engine-run",
+          "at_ms": 1000,
+          "text": "CUDA illegal memory access; engine terminated",
+          "request_id": null
+        }
+      ]
+    }
+  },
+  {
+    "split": "holdout",
+    "case": {
+      "schema_version": 1,
+      "id": "burst",
+      "run": "burst-run",
+      "provenance": "Synthetic",
+      "log_offset_ms": 0,
+      "traces": [
+        {
+          "id": "burst-trace",
+          "run": "burst-run",
+          "at_ms": 1000,
+          "text": "First chunk delayed before admission",
+          "request_id": "req-1"
+        }
+      ],
+      "logs": [
+        {
+          "id": "burst-log",
+          "run": "burst-run",
+          "at_ms": 1000,
+          "text": "Admission queue reached capacity",
+          "request_id": null
+        }
+      ]
+    }
+  },
+  {
+    "split": "holdout",
+    "case": {
+      "schema_version": 1,
+      "id": "warning",
+      "run": "warning-run",
+      "provenance": "Synthetic",
+      "log_offset_ms": 0,
+      "traces": [
+        {
+          "id": "warning-trace",
+          "run": "warning-run",
+          "at_ms": 1000,
+          "text": "Stream completed within budget",
+          "request_id": "req-1"
+        }
+      ],
+      "logs": [
+        {
+          "id": "warning-log",
+          "run": "warning-run",
+          "at_ms": 1000,
+          "text": "Request completed normally; unrelated cache warning",
+          "request_id": null
+        }
+      ]
+    }
+  },
+  {
+    "split": "holdout",
+    "case": {
+      "schema_version": 1,
+      "id": "absent",
+      "run": "absent-run",
+      "provenance": "Synthetic",
+      "log_offset_ms": 0,
+      "traces": [
+        {
+          "id": "absent-trace",
+          "run": "absent-run",
+          "at_ms": 1000,
+          "text": "Stream ended before completion",
+          "request_id": "req-1"
+        }
+      ],
+      "logs": []
+    }
+  },
+  {
+    "split": "holdout",
+    "case": {
+      "schema_version": 1,
+      "id": "skew",
+      "run": "skew-run",
+      "provenance": "Synthetic",
+      "log_offset_ms": null,
+      "traces": [
+        {
+          "id": "skew-trace",
+          "run": "skew-run",
+          "at_ms": 1000,
+          "text": "First chunk delayed",
+          "request_id": "req-1"
+        }
+      ],
+      "logs": [
+        {
+          "id": "skew-log",
+          "run": "skew-run",
+          "at_ms": 1000,
+          "text": "Queue saturation reported",
+          "request_id": null
+        }
+      ]
+    }
+  }
+]

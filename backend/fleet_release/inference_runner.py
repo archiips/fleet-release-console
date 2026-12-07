@@ -21,6 +21,37 @@ FIXTURES = {
 }
 
 
+async def read_stream(client, model, item, elapsed, chunks):
+    tokens = None
+    status = "error"
+    try:
+        async with client.stream("POST", "/v1/chat/completions", json={
+            "model": model, "messages": [{"role": "user", "content": FIXTURES[item.fixture]}],
+            "stream": True, "stream_options": {"include_usage": True},
+            "max_tokens": item.output_cap, "temperature": 0,
+        }) as response:
+            response.raise_for_status()
+            async for line in response.aiter_lines():
+                if not line.startswith("data:"):
+                    continue
+                payload = line[5:].strip()
+                if payload == "[DONE]":
+                    status = "complete" if chunks else "error"
+                    break
+                event = json.loads(payload)
+                if event.get("error"):
+                    break
+                choices = event.get("choices", [])
+                if choices and choices[0].get("delta", {}).get("content"):
+                    chunks.append(elapsed())
+                usage = event.get("usage")
+                if usage is not None:
+                    tokens = usage.get("completion_tokens")
+    except (httpx.HTTPError, ValueError, TypeError, AttributeError):
+        status = "error"
+    return tokens, status
+
+
 async def capture(client, model, manifest, config, *, timeout=20):
     clock = perf_counter()
     elapsed = lambda: (perf_counter() - clock) * 1000
@@ -29,36 +60,11 @@ async def capture(client, model, manifest, config, *, timeout=20):
         await asyncio.sleep(max(0, (item.at_ms - elapsed()) / 1000))
         sent = elapsed()
         chunks = []
-        tokens = None
-        status = "error"
         try:
             async with asyncio.timeout(timeout):
-                async with client.stream("POST", "/v1/chat/completions", json={
-                    "model": model, "messages": [{"role": "user", "content": FIXTURES[item.fixture]}],
-                    "stream": True, "stream_options": {"include_usage": True},
-                    "max_tokens": item.output_cap, "temperature": 0,
-                }) as response:
-                    response.raise_for_status()
-                    async for line in response.aiter_lines():
-                        if not line.startswith("data:"):
-                            continue
-                        payload = line[5:].strip()
-                        if payload == "[DONE]":
-                            status = "complete" if chunks else "error"
-                            break
-                        event = json.loads(payload)
-                        if event.get("error"):
-                            break
-                        choices = event.get("choices", [])
-                        if choices and choices[0].get("delta", {}).get("content"):
-                            chunks.append(elapsed())
-                        usage = event.get("usage")
-                        if usage is not None:
-                            tokens = usage.get("completion_tokens")
+                tokens, status = await read_stream(client, model, item, elapsed, chunks)
         except TimeoutError:
-            status = "timeout"
-        except (httpx.HTTPError, ValueError, TypeError, AttributeError):
-            status = "error"
+            tokens, status = None, "timeout"
         return Observation(id=item.id, sent_ms=sent, chunks_ms=chunks, end_ms=elapsed(),
                            status=status, output_tokens=tokens)
 

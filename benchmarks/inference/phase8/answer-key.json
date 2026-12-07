@@ -1,0 +1,38 @@
+{
+  "dev-queue": {
+    "fault": "queue_delay",
+    "evidence": [
+      "dev-queue-trace",
+      "dev-queue-log"
+    ]
+  },
+  "t4-engine": {
+    "fault": "engine_crash",
+    "evidence": [
+      "t4-engine-trace",
+      "t4-engine-log"
+    ]
+  },
+  "burst": {
+    "fault": "queue_delay",
+    "evidence": [
+      "burst-trace",
+      "burst-log"
+    ]
+  },
+  "warning": {
+    "fault": "healthy",
+    "evidence": [
+      "warning-trace",
+      "warning-log"
+    ]
+  },
+  "absent": {
+    "fault": "unknown",
+    "evidence": []
+  },
+  "skew": {
+    "fault": "unknown",
+    "evidence": []
+  }
+}

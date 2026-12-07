@@ -1,0 +1,55 @@
+.inference-lab { margin: 2rem 0; }
+.inference-lab-controls { display: flex; flex-wrap: wrap; gap: .5rem; padding: .5rem 0; }
+.inference-lab-controls button {
+  color: #e9e4ff;
+  background: #241d37;
+  border: 1px solid #7e68ae;
+  padding: .5rem .75rem;
+  border-radius: .35rem;
+  cursor: pointer;
+}
+.inference-lab-controls button[aria-pressed="true"] { background: #54417d; }
+.inference-lab-board {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.15rem;
+  padding: 1.1rem;
+  border: 1px solid #514165;
+  border-radius: .7rem;
+  background: #171323;
+  perspective: 840px;
+}
+.inference-lab-lane {
+  min-height: 7rem;
+  padding: .75rem;
+  border: 1px solid #8e77bd;
+  background: #29213d;
+  box-shadow: 0 .4rem #100d1b;
+  transform: rotateX(8deg);
+}
+.inference-lab-lane h3 { margin: 0 0 .6rem; }
+.inference-lab-pieces { display: flex; flex-wrap: wrap; gap: .35rem; transition: opacity .4s, transform .4s; }
+.inference-lab-lane[data-visible="false"] .inference-lab-pieces { visibility: hidden; opacity: 0; transform: translateX(-.5rem); }
+.inference-lab-pieces span {
+  padding: .25rem .4rem;
+  border-radius: .2rem;
+  background: #7055a7;
+  color: white;
+  overflow-wrap: anywhere;
+}
+.inference-lab-board[data-experiment="Drafting"] .inference-lab-lane:nth-child(2) span,
+.inference-lab-lane:last-child span { background: #256960; }
+@media (max-width: 630px) {
+  .inference-lab-board { grid-template-columns: 1fr; }
+  .inference-lab-lane { min-height: 5rem; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .inference-lab-pieces { transition: none; }
+}
+.inference-lab-render[data-renderer="schematic"] { display: none; }
+.inference-lab-render { position: relative; background: radial-gradient(ellipse at center, #332853, #161222 72%); }
+.inference-lab-render canvas { display: block; width: 100%; height: clamp(15rem, 42vw, 25rem); }
+.inference-lab-render[data-renderer="webgl"] + .inference-lab-board { padding: .65rem; gap: .5rem; perspective: none; }
+.inference-lab-render[data-renderer="webgl"] + .inference-lab-board .inference-lab-lane {
+  min-height: auto; transform: none; box-shadow: none;
+}

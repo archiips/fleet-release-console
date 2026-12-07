@@ -1,0 +1,74 @@
+[
+  {
+    "case": "dev-queue",
+    "mode": "combined",
+    "fault": "unknown",
+    "reason": "Evidence is incomplete, unaligned, or contradictory.",
+    "latency_ms": 10022.330040999805,
+    "findings": {
+      "combined": null
+    },
+    "timed_out": [
+      "combined"
+    ],
+    "correct": false,
+    "citation_precision": null,
+    "citation_recall": 0.0,
+    "false_accusation": false,
+    "appropriate_abstention": false
+  },
+  {
+    "case": "dev-queue",
+    "mode": "serial",
+    "fault": "unknown",
+    "reason": "Evidence is incomplete, unaligned, or contradictory.",
+    "latency_ms": 10019.449791987427,
+    "findings": {
+      "trace": {
+        "fault": "unknown",
+        "evidence_ids": [
+          "dev-queue-trace"
+        ],
+        "request_ids": []
+      },
+      "logs": null
+    },
+    "timed_out": [
+      "logs"
+    ],
+    "correct": false,
+    "citation_precision": 1.0,
+    "citation_recall": 0.5,
+    "false_accusation": false,
+    "appropriate_abstention": false
+  },
+  {
+    "case": "dev-queue",
+    "mode": "parallel",
+    "fault": "unknown",
+    "reason": "Citations share the run and time window.",
+    "latency_ms": 6685.322542005451,
+    "findings": {
+      "trace": {
+        "fault": "unknown",
+        "evidence_ids": [
+          "dev-queue-trace"
+        ],
+        "request_ids": []
+      },
+      "logs": {
+        "fault": "unknown",
+        "evidence_ids": [
+          "dev-queue-log"
+        ],
+        "request_ids": []
+      }
+    },
+    "timed_out": [],
+    "correct": false,
+    "citation_precision": 1.0,
+    "citation_recall": 1.0,
+    "false_accusation": false,
+    "appropriate_abstention": false
+  }
+]

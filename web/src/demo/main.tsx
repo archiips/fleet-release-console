@@ -4,6 +4,8 @@ import { IncidentEvidence } from '../IncidentEvidence';
 import { DeadlinePlot } from './DeadlinePlot';
 import { InferenceReview, type InferenceReport } from '../InferenceReview';
 import sample from './inference-sample.json';
+import measuredInference from './inference-t4.json';
+import { InferenceLab } from './InferenceLab';
 import { MeasuredReplay } from './MeasuredReplay';
 import { FleetScene } from './FleetScene';
 import { FleetTopology } from './FleetTopology';
@@ -51,7 +53,7 @@ function Showcase() {
           <span className="project-mark" aria-hidden="true"><i /><i /><i /></span>
           Fleet Release Console
         </a>
-        <div><a href="#measured">Benchmark</a><a href="#inference">GPU replay</a><a href="#system">Architecture</a><a href={repo}>GitHub</a></div>
+        <div><a href="#measured">Benchmark</a><a href="#inference">GPU replay</a><a href="#inference-lab">AI experiments</a><a href="#system">Architecture</a><a href={repo}>GitHub</a></div>
       </nav>
 
       <section ref={stage} tabIndex={-1} id="demo" className="project-hero"
@@ -102,6 +104,11 @@ function Showcase() {
 
       <MeasuredReplay />
       <InferenceReview sample={sample as InferenceReport} />
+      <details>
+        <summary>Replay the measured two-model T4 experiment</summary>
+        <InferenceReview sample={measuredInference as InferenceReport} anchor="measured-inference" />
+      </details>
+      <InferenceLab />
 
       <section className="project-details" id="system" aria-labelledby="how-heading">
         <h2 id="how-heading">How the system works</h2>

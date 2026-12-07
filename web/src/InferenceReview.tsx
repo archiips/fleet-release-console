@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
 import './inference.css';
+import { SharedGpuReplay } from './SharedGpuReplay';
 
-type Observation = { id: string; sent_ms: number | null; chunks_ms: number[]; end_ms: number; status: string };
-type Run = { rows: Observation[]; config: Record<string, string | number | boolean> };
-type Metrics = { scheduled: number; misses: number; first_p95_ms: number | null; gap_p95_ms: number | null };
+export type Observation = { id: string; sent_ms: number | null; chunks_ms: number[]; end_ms: number; status: string; model?: string; admitted_ms?: number | null };
+export type Run = { window_ms?: number; environment?: { gpu: string; short: { model: string }; long: { model: string } }; rows: Observation[]; config: Record<string, string | number | boolean> };
+type Metrics = { scheduled: number; misses: number; first_p95_ms: number | null; gap_p95_ms: number | null; scheduled_first_p95_ms?: number | null; completion_p95_ms?: number | null };
 export type InferenceReport = {
-  id: string; followup?: { experiment: string; approved_at: string | null }; decision: 'pass' | 'pause' | 'inconclusive'; recovery_verified: boolean;
-  artifact: { source: 'gpu' | 'synthetic'; changed_setting: string; baseline: Run; candidate: Run; recovery?: Run;
+  id: string; reason?: string; followup?: { experiment: string; approved_at: string | null }; decision: 'pass' | 'pause' | 'inconclusive'; recovery_verified: boolean;
+  artifact: { schema_version?: number; source: 'gpu' | 'synthetic'; changed_setting: string; baseline: Run; candidate: Run; recovery?: Run;
     manifest: { id: string; kind: 'short' | 'long'; at_ms: number }[] };
   summaries: Record<string, { classes: { short: Metrics; long: Metrics }; tokens_per_second: number | null }>;
 };
@@ -22,7 +23,7 @@ function gap(row: Observation) {
   return Math.max(0, ...row.chunks_ms.slice(1).map((value, index) => value - row.chunks_ms[index]));
 }
 
-export function InferenceReview({ sample }: { sample?: InferenceReport }) {
+export function InferenceReview({ sample, anchor = "inference" }: { sample?: InferenceReport; anchor?: string }) {
   const [report, setReport] = useState<InferenceReport | undefined>(sample);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
@@ -107,12 +108,13 @@ export function InferenceReview({ sample }: { sample?: InferenceReport }) {
     setPlaying(true);
   }
 
-  return <section className="panel inference-review" id="inference" aria-labelledby="inference-title">
-    <h2 id="inference-title">GPU inference validation</h2>
+  return <section className="panel inference-review" id={anchor} aria-labelledby={`${anchor}-title`}>
+    <h2 id={`${anchor}-title`}>GPU inference validation</h2>
     <p>Two requests share a GPU. One asks a short question. The other sends a long log.
       Compare the same short reply under old, new, and restored settings.</p>
     {!sample && <div className="controls">
       <button type="button" disabled={pending} onClick={() => void request('/api/inference/sample')}>Load simulated comparison</button>
+      <button type="button" disabled={pending} onClick={() => void request('/api/inference/sample/multi')}>Load two-model example</button>
       <label>Import benchmark JSON<input type="file" accept="application/json,.json" disabled={pending}
         onChange={event => {
           const file = event.target.files?.[0];
@@ -123,9 +125,10 @@ export function InferenceReview({ sample }: { sample?: InferenceReport }) {
     {error && <p role="alert" className="error">{error}</p>}
     {report && artifact && <>
       <h3>{decisions[report.decision]}</h3>
-      <p>{artifact.source === 'synthetic' ? 'Simulated example' : 'Imported GPU capture'} · {artifact.changed_setting === 'rmsnorm' ? 'CUDA normalization comparison' : 'GPU scheduling comparison'}
+      <p>{artifact.source === 'synthetic' ? 'Simulated example' : 'Imported GPU capture'} · {artifact.schema_version === 2 ? 'Two-model admission comparison' : artifact.changed_setting === 'rmsnorm' ? 'CUDA normalization comparison' : artifact.schema_version === 3 ? 'Draft decoding comparison' : 'GPU scheduling comparison'}
         {report.recovery_verified && ' · Recovery verified'}</p>
-      <div className="inference-replay">
+      {report.reason && <p>{report.reason}</p>}
+      {artifact.schema_version === 2 ? <SharedGpuReplay key={report.id} artifact={artifact} /> : <div className="inference-replay">
         <h3>Replay a short reply</h3>
         <p>Blue lights are pieces of the reply. The purple marks show when long requests were scheduled. Watch for the pause in the candidate lane.</p>
         <button type="button" disabled={playing} onClick={replay}>Play reply comparison</button>
@@ -146,17 +149,17 @@ export function InferenceReview({ sample }: { sample?: InferenceReport }) {
           </div>
           </div>
         </div>)}
-      </div>
+      </div>}
       <details className="inference-metrics" open={!sample}>
         <summary>Compare the timing numbers</summary>
       <div className="table-wrap"><table>
-        <thead><tr><th>Run</th><th>Short requests missed</th><th>p95 to first reply</th><th>p95 longest gap</th><th>Output tokens/s</th></tr></thead>
+        <thead><tr><th>Run</th><th>Short requests missed</th><th>p95 to first reply</th><th>p95 longest gap</th>{artifact.schema_version === 2 ? <><th>Long requests missed</th><th>p95 long completion</th></> : <th>Output tokens/s</th>}</tr></thead>
         <tbody>{Object.entries(report.summaries).map(([key, { classes, tokens_per_second }]) =>
           <tr key={key}><th scope="row">{labels[key as keyof typeof labels]}</th>
             <td>{classes.short.misses} of {classes.short.scheduled}</td>
-            <td>{classes.short.first_p95_ms?.toFixed(1) ?? '—'} ms</td>
+            <td>{(artifact.schema_version === 2 ? classes.short.scheduled_first_p95_ms : classes.short.first_p95_ms)?.toFixed(1) ?? '—'} ms</td>
             <td>{classes.short.gap_p95_ms?.toFixed(1) ?? '—'} ms</td>
-            <td>{tokens_per_second?.toFixed(1) ?? '—'}</td></tr>)}</tbody>
+            {artifact.schema_version === 2 ? <><td>{classes.long.misses} of {classes.long.scheduled}</td><td>{classes.long.completion_p95_ms?.toFixed(1) ?? '—'} ms</td></> : <td>{tokens_per_second?.toFixed(1) ?? '—'}</td>}</tr>)}</tbody>
       </table></div>
       </details>
       <div className="controls">

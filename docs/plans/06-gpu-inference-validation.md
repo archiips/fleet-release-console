@@ -1,6 +1,6 @@
 # Phase 6 — GPU inference release validation
 
-[Implementation plan](README.md) · [Verification and release](05-verification-and-release.md)
+[Implementation plan](README.md) · [Verification and release](05-verification-and-release.md) · [Next phase](07-multi-model-inference.md)
 
 **Goal**
 

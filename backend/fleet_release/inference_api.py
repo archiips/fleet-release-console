@@ -4,20 +4,30 @@ from datetime import UTC, datetime
 import hashlib
 
 from fastapi import APIRouter, HTTPException, Request
-from pydantic import BaseModel, ValidationError
-from typing import Literal
+from pydantic import BaseModel, Field, TypeAdapter, ValidationError
+from typing import Annotated, Literal
 
 from .inference_benchmark import Comparison, evaluate, sample
+from .inference_draft import DraftComparison, evaluate_draft
+from .inference_multi import MultiComparison, evaluate_multi
+from .inference_replay import sample_multi
 from .investigator import ollama_json
 
 router = APIRouter(prefix="/api/inference")
+ARTIFACT = TypeAdapter(Annotated[Comparison | MultiComparison | DraftComparison, Field(discriminator="schema_version")])
 MAX_BYTES = 2 * 1024 * 1024
 
 
 def save(request, comparison):
     artifact = comparison.model_dump(mode="json")
     digest = hashlib.sha256(comparison.model_dump_json().encode()).hexdigest()
-    record = {"id": digest, "artifact": artifact, **evaluate(comparison)}
+    if isinstance(comparison, DraftComparison):
+        metrics = evaluate_draft(comparison)
+    elif isinstance(comparison, MultiComparison):
+        metrics = evaluate_multi(comparison)
+    else:
+        metrics = evaluate(comparison)
+    record = {"id": digest, "artifact": artifact, **metrics}
     with request.app.state.fleet.storage.update() as state:
         # Keep derived history bounded, independent of the sensor rollout.
         reports = state.setdefault("inference_reports", {})
@@ -40,6 +50,11 @@ def load_sample(request: Request):
     return save(request, sample())
 
 
+@router.post("/sample/multi")
+def load_multi_sample(request: Request):
+    return save(request, sample_multi())
+
+
 @router.post("/reports")
 async def upload(request: Request):
     body = bytearray()
@@ -48,7 +63,7 @@ async def upload(request: Request):
             raise HTTPException(413, "Maximum artifact size is 2 MiB")
         body.extend(chunk)
     try:
-        comparison = Comparison.model_validate_json(bytes(body))
+        comparison = ARTIFACT.validate_json(bytes(body))
     except ValidationError as error:
         issues = error.errors(include_input=False, include_context=False, include_url=False)
         raise HTTPException(422, "; ".join(issue["msg"] for issue in issues[:3])) from error

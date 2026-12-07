@@ -22,6 +22,8 @@ Use three virtual devices first, then two USB-connected Pico 2 boards and a mixe
 | [4. Fleet messaging and scenarios](04-fleet-messaging.md) | Mosquitto transport, Node-RED simulation controls, mixed fleet | A restarted service and duplicate or late messages leave one consistent rollout history. |
 | [5. Verification and release](05-verification-and-release.md) | Reproducible simulator setup, CI, hardware evidence, and demo | A clean checkout follows the documented workflow and independently reproduces the simulator checks. |
 | [6. GPU inference release validation](06-gpu-inference-validation.md) | Single-GPU inference comparison, evidence replay, and a CUDA C++ operator experiment | Reproduce a measured release decision and report separate operator and application results. |
+| [7. Multi-model inference release validation](07-multi-model-inference.md) | Two models share one GPU with matched admission-policy replays | Capture reproducible evidence for interactive latency and long-job wait, then replay the decision. |
+| [8. Faster inference and parallel incident diagnosis](08-faster-inference-and-incident-diagnosis.md) | Draft-assisted generation and evidence specialists | Measure generation speed across traffic levels and score incident diagnoses against known cases. |
 
 Advance after the current phase gate passes. The Phase 1 flow is the first usable milestone. Later phases preserve that simulator path. Phase 6 can begin with CPU-only fixtures while the Phase 2 Pico hardware gate is open.
 

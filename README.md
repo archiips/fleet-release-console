@@ -5,23 +5,21 @@ The console compares that test device with one on the old settings, pauses when
 readings start missing their deadlines, and lets an operator undo the change
 and verify recovery.
 
-**[Open the interactive demo](https://fleet-release-console.vercel.app/)** ·
-**[Replay the measured benchmark](https://fleet-release-console.vercel.app/#measured)** ·
-**[Run locally](#quickstart)**
+**[Open the hosted demo](https://fleet-release-console.vercel.app/)** ·
+**[Run locally](#quickstart)** · **[Reproduce the experiments](#experiments)**
 
 ![Fleet rollout demo showing the test device and the option to restore its old settings](docs/images/rollout-demo.png)
 
 ## What to try
 
-| If you want to… | Start here |
+| Walkthrough | What you can see |
 | --- | --- |
-| See how a rollout pauses and recovers | Open the public demo and select **Send the update to one device**. The interactive 3D bench uses simulated devices and a saved investigation report. |
-| See what an average can hide | In the benchmark replay, select **Send 7 readings**. Across the captured laptop run, the new settings averaged 9.73 ms, while 36 of 84 readings missed their 10 ms deadline. |
-| Run your own rollout | Follow the quickstart below. The Python simulator runs locally with the React console and SQLite. |
-| Run a rollout on fresh laptop timings | Enable the [live laptop benchmark](docs/host-benchmark.md#run-the-benchmark-from-the-live-console), then test the update and download the traces from the console. |
-| Reproduce the performance experiment | Build the C++ workload, run matched trials, and inspect the CSVs using the [benchmark guide](docs/host-benchmark.md). |
+| Device rollout | Send an update to a simulated device, see the rollout pause, and verify a rollback. |
+| Measured laptop benchmark | Replay a burst of readings and see which ones missed their deadlines. |
+| GPU inference | In the local showcase, open the measured T4 comparison to inspect a short reply while long jobs share the GPU. |
+| Inside an AI reply | Use the local showcase to step through draft verification and how Fleet matches trace and log evidence. Both scenes are illustrative. |
 
-![Benchmark replay showing seven readings finished on the old settings and three overdue on the new settings](docs/images/benchmark-queue.png)
+![The 3D replay follows draft tokens through the verifier and shows the rejected token leaving a separate path](docs/images/inference-lab.png)
 
 ## Quickstart
 
@@ -55,6 +53,18 @@ Use Ctrl+C in both terminals to stop. To start with a fresh database and keep
 the previous evidence, restart the API from `backend/` with
 `FLEET_DB=fresh-demo.sqlite3 uv run --locked uvicorn fleet_release.api:app`.
 
+## Experiments
+
+Open the [local showcase](http://127.0.0.1:5173/project.html#inference) while
+Vite is running. The standalone showcase build also runs without the API.
+
+- [Device simulation and laptop measurements](docs/host-benchmark.md) explain
+  the rollout policy and how to capture fresh timing traces.
+- [GPU experiments](docs/gpu-inference.md) cover the Phase 6 and 7 replays,
+  configuration, exact commands, and five paired T4 results.
+- [Phase 8 workflow](benchmarks/inference/phase8/README.md) explains draft
+  comparison inputs, diagnosis controls, and current measurement status.
+
 ## Optional capabilities
 
 | Capability | Guide |
@@ -64,7 +74,7 @@ the previous evidence, restart the API from `backend/` with
 | Flash a Pico 2 W and collect USB timing traces | [Firmware build and capture guide](firmware/README.md) |
 | Run MQTT or trigger a virtual disconnect from Node-RED | [Optional local MQTT and Node-RED](docs/simulation-and-integrations.md#optional-local-mqtt-and-node-red) |
 
-## Test a change
+## Contribute
 
 From the repository root, after installing dependencies with the quickstart:
 
@@ -101,9 +111,7 @@ The simulator, laptop benchmark, and local model integration have been exercised
 The Pico 2 W image builds, and the USB capture tool has been tested using a
 virtual serial port. Physical boot, board timings, and a mixed-fleet rollout
 remain open. See the [Phase 2 checklist](docs/plans/02-devices-and-measurement.md).
-The [GPU inference guide](docs/gpu-inference.md) covers the local simulated
-walkthrough, single-GPU benchmark, and CUDA C++ operator experiment. The
-[Phase 6 checklist](docs/plans/06-gpu-inference-validation.md) tracks verification.
+See the [roadmap](docs/plans/README.md) for the GPU experiments, their evidence, and remaining checks.
 
 <details>
 <summary>Build the showcase and component credits</summary>
