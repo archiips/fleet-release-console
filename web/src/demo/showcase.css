@@ -280,3 +280,22 @@
   .project-hero[data-mode="simulation"] .simulation-status p { min-height: 0; }
   .project-hero[data-mode="simulation"] .play-actions { margin-top: 7px; }
 }
+
+/* Shared palette for the showcase and the live console. */
+.showcase .panel { background: #1b1729; border-color: var(--line); }
+.showcase .panel th, .showcase .panel td, .showcase .evidence-timeline li { border-color: var(--line); }
+.showcase .panel pre { background: #100e19; color: var(--ink); }
+.showcase .panel small, .showcase .eyebrow { color: var(--dim); }
+.showcase .panel button:not(.evidence-control) { color: var(--ink); background: #493568; border-color: #8569ad; }
+.showcase .panel button:disabled { opacity: .65; }
+.showcase .panel select { color: var(--ink); background: #251c38; border-color: var(--line); }
+.showcase .panel .evidence-control[aria-pressed="true"] { background: #392a50; border-color: var(--line); }
+.showcase .panel .comparison-track { background: #332846; }
+.showcase .panel .error { color: #ffb894; }
+.showcase .inference-review { margin-top: 2rem; padding: clamp(1rem, 3vw, 2rem); }
+.showcase .inference-review h2 { font-size: clamp(1.5rem, 3vw, 2.3rem); }
+.showcase.operations main { max-width: 1040px; padding-top: 40px; }
+@media (max-width: 580px) {
+  .showcase.operations main { padding-inline: 16px; }
+  .project-nav > div { flex-wrap: wrap; justify-content: end; }
+}

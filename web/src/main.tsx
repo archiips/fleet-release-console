@@ -3,7 +3,10 @@ import { createRoot } from 'react-dom/client';
 import { IncidentEvidence, type Dispatch, type Evidence } from './IncidentEvidence';
 import { LiveBenchmarkReplay } from './LiveBenchmarkReplay';
 import { InferenceReview } from './InferenceReview';
+import '@fontsource-variable/inter';
+import '@fontsource-variable/space-grotesk';
 import './styles.css';
+import './demo/showcase.css';
 
 type Device = { id: string; kind: string; confirmed_version: string; requested_version: string | null; simulation?: { offline?: boolean } };
 type Rollout = {
@@ -126,7 +129,7 @@ function App() {
   }
 
   return (
-    <main>
+    <div className="showcase operations"><main>
       <header>
         <p className="eyebrow">RELEASE OPERATIONS</p>
         <h1>Fleet Release Console</h1>
@@ -218,7 +221,7 @@ function App() {
         )}
       </section>}
       <InferenceReview />
-    </main>
+    </main></div>
   );
 }
 

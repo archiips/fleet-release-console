@@ -4,14 +4,14 @@ import './inference.css';
 type Observation = { id: string; sent_ms: number | null; chunks_ms: number[]; end_ms: number; status: string };
 type Run = { rows: Observation[]; config: Record<string, string | number | boolean> };
 type Metrics = { scheduled: number; misses: number; first_p95_ms: number | null; gap_p95_ms: number | null };
-type Report = {
+export type InferenceReport = {
   id: string; followup?: { experiment: string; approved_at: string | null }; decision: 'pass' | 'pause' | 'inconclusive'; recovery_verified: boolean;
   artifact: { source: 'gpu' | 'synthetic'; changed_setting: string; baseline: Run; candidate: Run; recovery?: Run;
     manifest: { id: string; kind: 'short' | 'long'; at_ms: number }[] };
   summaries: Record<string, { classes: { short: Metrics; long: Metrics }; tokens_per_second: number | null }>;
 };
 const decisions = { pass: 'Release passed', pause: 'Hold the release', inconclusive: 'Inconclusive comparison' };
-const labels = { baseline: 'Baseline', candidate: 'Candidate', recovery: 'Restored settings' };
+const labels = { baseline: 'Baseline (old settings)', candidate: 'Candidate (new settings)', recovery: 'Restored settings' };
 const experiments: Record<string, string> = {
   repeat_mixed_load: 'Repeat the mixed workload with the same settings.',
   isolate_short_requests: 'Repeat the experiment with only short requests and compare against a new baseline.',
@@ -22,8 +22,8 @@ function gap(row: Observation) {
   return Math.max(0, ...row.chunks_ms.slice(1).map((value, index) => value - row.chunks_ms[index]));
 }
 
-export function InferenceReview() {
-  const [report, setReport] = useState<Report>();
+export function InferenceReview({ sample }: { sample?: InferenceReport }) {
+  const [report, setReport] = useState<InferenceReport | undefined>(sample);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
   const [playing, setPlaying] = useState(false);
@@ -67,6 +67,7 @@ export function InferenceReview() {
   }
 
   useEffect(() => {
+    if (sample) return;
     const id = window.location.hash.match(/^#inference\/([a-f0-9]{64})$/)?.[1];
     if (!id) return;
     const controller = new AbortController();
@@ -78,7 +79,7 @@ export function InferenceReview() {
         if (!controller.signal.aborted) setError(issue.message);
       });
     return () => controller.abort();
-  }, []);
+  }, [sample]);
 
   const artifact = report?.artifact;
   const shortIds = new Set(artifact?.manifest.filter(item => item.kind === 'short').map(item => item.id));
@@ -93,6 +94,9 @@ export function InferenceReview() {
     return row ? [{ role: role as keyof typeof labels, row }] : [];
   }) : [];
   const time = Math.max(1, ...lanes.map(({ row }) => row.end_ms - schedule));
+  const longArrivals = artifact?.manifest.filter(item =>
+    item.kind === 'long' && item.at_ms >= schedule && item.at_ms <= schedule + time,
+  ) ?? [];
 
   function replay() {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -105,8 +109,9 @@ export function InferenceReview() {
 
   return <section className="panel inference-review" id="inference" aria-labelledby="inference-title">
     <h2 id="inference-title">GPU inference validation</h2>
-    <p>Check if a server change makes short replies stall while it processes long requests.</p>
-    <div className="controls">
+    <p>Two requests share a GPU. One asks a short question. The other sends a long log.
+      Compare the same short reply under old, new, and restored settings.</p>
+    {!sample && <div className="controls">
       <button type="button" disabled={pending} onClick={() => void request('/api/inference/sample')}>Load simulated comparison</button>
       <label>Import benchmark JSON<input type="file" accept="application/json,.json" disabled={pending}
         onChange={event => {
@@ -114,12 +119,36 @@ export function InferenceReview() {
           if (file) void request('/api/inference/reports', file);
           event.target.value = '';
         }} /></label>
-    </div>
+    </div>}
     {error && <p role="alert" className="error">{error}</p>}
     {report && artifact && <>
       <h3>{decisions[report.decision]}</h3>
-      <p>{artifact.source === 'synthetic' ? 'Simulated example' : 'Imported GPU capture'} · Compared {artifact.changed_setting}
+      <p>{artifact.source === 'synthetic' ? 'Simulated example' : 'Imported GPU capture'} · {artifact.changed_setting === 'rmsnorm' ? 'CUDA normalization comparison' : 'GPU scheduling comparison'}
         {report.recovery_verified && ' · Recovery verified'}</p>
+      <div className="inference-replay">
+        <h3>Replay a short reply</h3>
+        <p>Blue lights are pieces of the reply. The purple marks show when long requests were scheduled. Watch for the pause in the candidate lane.</p>
+        <button type="button" disabled={playing} onClick={replay}>Play reply comparison</button>
+        {lanes.map(({ role, row }) => <div className="inference-lane" key={role}>
+          <strong>{labels[role]}</strong><span>Longest gap {row.chunks_ms.length > 1 ? `${gap(row).toFixed(1)} ms` : 'unavailable'}</span>
+          <div className="inference-lane-visual">
+          <div className="inference-gpu-stage" aria-hidden="true"><div className="inference-gpu">
+            <div className="inference-gpu-pins" /><div className="inference-gpu-core"><span /></div>
+          </div></div>
+          <div className="inference-track" aria-label={`${row.chunks_ms.length} streamed chunks, ${row.status}`}>
+            <div className="inference-playhead" aria-hidden="true" style={{left: `${2 + progress * 96}%`}} />
+            {longArrivals.map(arrival => <b className="inference-arrival" key={arrival.id} aria-hidden="true"
+              style={{left: `${2 + (arrival.at_ms - schedule) / time * 96}%`}} />)}
+            {row.chunks_ms.map((stamp, index) => {
+              const at = (stamp - schedule) / time;
+              return <i key={index} style={{left: `${2 + at * 96}%`}} data-arrived={at <= progress} />;
+            })}
+          </div>
+          </div>
+        </div>)}
+      </div>
+      <details className="inference-metrics" open={!sample}>
+        <summary>Compare the timing numbers</summary>
       <div className="table-wrap"><table>
         <thead><tr><th>Run</th><th>Short requests missed</th><th>p95 to first reply</th><th>p95 longest gap</th><th>Output tokens/s</th></tr></thead>
         <tbody>{Object.entries(report.summaries).map(([key, { classes, tokens_per_second }]) =>
@@ -129,24 +158,13 @@ export function InferenceReview() {
             <td>{classes.short.gap_p95_ms?.toFixed(1) ?? '—'} ms</td>
             <td>{tokens_per_second?.toFixed(1) ?? '—'}</td></tr>)}</tbody>
       </table></div>
-      <div className="inference-replay">
-        <h3>Replay a short reply</h3>
-        <p>Each light is a piece of the streamed reply. A wide gap means the reply stopped updating.</p>
-        <button type="button" disabled={playing} onClick={replay}>Play reply comparison</button>
-        {lanes.map(({ role, row }) => <div className="inference-lane" key={role}>
-          <strong>{labels[role]}</strong><span>Longest gap {row.chunks_ms.length > 1 ? `${gap(row).toFixed(1)} ms` : 'unavailable'}</span>
-          <div className="inference-track" aria-label={`${row.chunks_ms.length} streamed chunks, ${row.status}`}>
-            {row.chunks_ms.map((stamp, index) => {
-              const at = (stamp - schedule) / time;
-              return <i key={index} style={{left: `${2 + at * 96}%`}} data-arrived={at <= progress} />;
-            })}
-          </div>
-        </div>)}
-      </div>
+      </details>
       <div className="controls">
         <a download="inference-comparison.json" href={`data:application/json,${encodeURIComponent(JSON.stringify(artifact, null, 2))}`}>Download comparison JSON</a>
-        <a href={`/api/inference/reports/${report.id}`}>View raw report</a>
-        <button type="button" disabled={pending} onClick={() => void request(`/api/inference/reports/${report.id}/investigate`)}>Ask local investigator</button>
+        {!sample && <>
+          <a href={`/api/inference/reports/${report.id}`}>View raw report</a>
+          <button type="button" disabled={pending} onClick={() => void request(`/api/inference/reports/${report.id}/investigate`)}>Ask local investigator</button>
+        </>}
       </div>
       {report.followup && <p>{experiments[report.followup.experiment]} {report.followup.approved_at
         ? 'Approved for a separate capture. Import the resulting comparison here.'

@@ -3,7 +3,9 @@
 Fleet compares two sets of streaming replies and shows whether short requests
 met their deadlines while long log requests used the same server. The existing
 Ollama investigator can suggest a follow-up. The model server being measured
-and the local investigator are separate services.
+and the local investigator are separate services. The public showcase includes
+the same animated replay with a labeled simulated example. Import and local
+investigation are available in the live console.
 
 ## Try the simulated workflow locally
 

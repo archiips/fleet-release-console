@@ -2,6 +2,8 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { IncidentEvidence } from '../IncidentEvidence';
 import { DeadlinePlot } from './DeadlinePlot';
+import { InferenceReview, type InferenceReport } from '../InferenceReview';
+import sample from './inference-sample.json';
 import { MeasuredReplay } from './MeasuredReplay';
 import { FleetScene } from './FleetScene';
 import { FleetTopology } from './FleetTopology';
@@ -49,7 +51,7 @@ function Showcase() {
           <span className="project-mark" aria-hidden="true"><i /><i /><i /></span>
           Fleet Release Console
         </a>
-        <div><a href="#measured">Benchmark</a><a href="#system">Architecture</a><a href={repo}>GitHub</a></div>
+        <div><a href="#measured">Benchmark</a><a href="#inference">GPU replay</a><a href="#system">Architecture</a><a href={repo}>GitHub</a></div>
       </nav>
 
       <section ref={stage} tabIndex={-1} id="demo" className="project-hero"
@@ -99,6 +101,7 @@ function Showcase() {
       <p className="demo-note">The replay uses synthetic readings and a saved report. It runs entirely in your browser.</p>
 
       <MeasuredReplay />
+      <InferenceReview sample={sample as InferenceReport} />
 
       <section className="project-details" id="system" aria-labelledby="how-heading">
         <h2 id="how-heading">How the system works</h2>
@@ -111,7 +114,7 @@ function Showcase() {
       <footer className="project-details" aria-labelledby="run-heading">
         <h2 id="run-heading">Run the full console</h2>
         <p>Try more scenarios, inspect the raw records, and run a local model.</p>
-        <div className="project-links"><a href={repo + '#run-the-simulator'}>Local setup</a>
+        <div className="project-links"><a href={repo + '#quickstart'}>Local setup</a>
           <a href={repo + '/blob/main/docs/local-llm.md'}>Local model setup</a>
           <a href={repo + '/blob/main/docs/investigator-evaluation.md'}>Investigator evaluation results</a></div>
       </footer>
