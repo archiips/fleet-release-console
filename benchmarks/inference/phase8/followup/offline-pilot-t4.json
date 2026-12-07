@@ -1,0 +1,61 @@
+{
+  "source": "Colab T4 offline pilot log, times rounded to 0.1 ms",
+  "log_sha256": "4810e5f5a80d29f0874baa597b74e32ff0bebe209c12fded0805246c843348e4",
+  "arm_order": [
+    "stock:3",
+    "draft:3",
+    "draft:2",
+    "stock:2"
+  ],
+  "output_hashes_equal_across_all_observations_by_workload": true,
+  "milliseconds": {
+    "light": {
+      "stock": [
+        1097.5,
+        1055.5,
+        1076.7,
+        1047.1,
+        1047.5
+      ],
+      "draft": [
+        1935.1,
+        1919.0,
+        2366.6,
+        1887.7,
+        1904.6
+      ]
+    },
+    "busy": {
+      "stock": [
+        1105.2,
+        1157.8,
+        1124.1,
+        1074.0,
+        1074.9
+      ],
+      "draft": [
+        1774.0,
+        1785.8,
+        1764.3,
+        2274.6,
+        2222.6
+      ]
+    },
+    "mixed": {
+      "stock": [
+        1583.4,
+        1662.2,
+        1283.9,
+        1567.2,
+        1397.1
+      ],
+      "draft": [
+        2117.1,
+        2583.7,
+        2074.6,
+        2061.4,
+        2028.9
+      ]
+    }
+  }
+}

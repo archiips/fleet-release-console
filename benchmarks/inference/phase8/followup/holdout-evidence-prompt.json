@@ -1,0 +1,625 @@
+[
+  {
+    "case": "signal-9",
+    "mode": "combined",
+    "fault": "engine_crash",
+    "reason": "Citations share the run and time window.",
+    "latency_ms": 6327.136457999586,
+    "findings": {
+      "combined": {
+        "fault": "engine_crash",
+        "evidence_ids": [
+          "signal-9-trace",
+          "signal-9-log"
+        ],
+        "request_ids": []
+      }
+    },
+    "timed_out": [],
+    "correct": true,
+    "citation_precision": 1.0,
+    "citation_recall": 1.0,
+    "false_accusation": false,
+    "appropriate_abstention": false
+  },
+  {
+    "case": "engine-abort",
+    "mode": "combined",
+    "fault": "engine_crash",
+    "reason": "Citations share the run and time window.",
+    "latency_ms": 5005.777291997219,
+    "findings": {
+      "combined": {
+        "fault": "engine_crash",
+        "evidence_ids": [
+          "engine-abort-trace",
+          "engine-abort-log"
+        ],
+        "request_ids": []
+      }
+    },
+    "timed_out": [],
+    "correct": true,
+    "citation_precision": 1.0,
+    "citation_recall": 1.0,
+    "false_accusation": false,
+    "appropriate_abstention": false
+  },
+  {
+    "case": "prefill-queue",
+    "mode": "combined",
+    "fault": "healthy",
+    "reason": "Citations share the run and time window.",
+    "latency_ms": 3498.181957998895,
+    "findings": {
+      "combined": {
+        "fault": "healthy",
+        "evidence_ids": [
+          "prefill-queue-trace",
+          "prefill-queue-log"
+        ],
+        "request_ids": []
+      }
+    },
+    "timed_out": [],
+    "correct": false,
+    "citation_precision": 1.0,
+    "citation_recall": 1.0,
+    "false_accusation": false,
+    "appropriate_abstention": false
+  },
+  {
+    "case": "rate-limit-backlog",
+    "mode": "combined",
+    "fault": "queue_delay",
+    "reason": "Citations share the run and time window.",
+    "latency_ms": 6014.795666997088,
+    "findings": {
+      "combined": {
+        "fault": "queue_delay",
+        "evidence_ids": [
+          "rate-limit-backlog-trace",
+          "rate-limit-backlog-log"
+        ],
+        "request_ids": []
+      }
+    },
+    "timed_out": [],
+    "correct": true,
+    "citation_precision": 1.0,
+    "citation_recall": 1.0,
+    "false_accusation": false,
+    "appropriate_abstention": false
+  },
+  {
+    "case": "normal-cache",
+    "mode": "combined",
+    "fault": "healthy",
+    "reason": "Citations share the run and time window.",
+    "latency_ms": 4121.698125003604,
+    "findings": {
+      "combined": {
+        "fault": "healthy",
+        "evidence_ids": [
+          "normal-cache-trace",
+          "normal-cache-log"
+        ],
+        "request_ids": []
+      }
+    },
+    "timed_out": [],
+    "correct": true,
+    "citation_precision": 1.0,
+    "citation_recall": 1.0,
+    "false_accusation": false,
+    "appropriate_abstention": false
+  },
+  {
+    "case": "normal-decode",
+    "mode": "combined",
+    "fault": "healthy",
+    "reason": "Citations share the run and time window.",
+    "latency_ms": 3786.14891700272,
+    "findings": {
+      "combined": {
+        "fault": "healthy",
+        "evidence_ids": [
+          "normal-decode-trace",
+          "normal-decode-log"
+        ],
+        "request_ids": []
+      }
+    },
+    "timed_out": [],
+    "correct": true,
+    "citation_precision": 1.0,
+    "citation_recall": 1.0,
+    "false_accusation": false,
+    "appropriate_abstention": false
+  },
+  {
+    "case": "trace-only",
+    "mode": "combined",
+    "fault": "unknown",
+    "reason": "Evidence is incomplete, unaligned, or contradictory.",
+    "latency_ms": 4378.018584000529,
+    "findings": {
+      "combined": null
+    },
+    "timed_out": [],
+    "correct": true,
+    "citation_precision": null,
+    "citation_recall": null,
+    "false_accusation": false,
+    "appropriate_abstention": true
+  },
+  {
+    "case": "distant-event",
+    "mode": "combined",
+    "fault": "unknown",
+    "reason": "Evidence is incomplete, unaligned, or contradictory.",
+    "latency_ms": 3441.0974589991383,
+    "findings": {
+      "combined": {
+        "fault": "engine_crash",
+        "evidence_ids": [
+          "distant-event-trace",
+          "distant-event-log"
+        ],
+        "request_ids": []
+      }
+    },
+    "timed_out": [],
+    "correct": true,
+    "citation_precision": 0.0,
+    "citation_recall": null,
+    "false_accusation": false,
+    "appropriate_abstention": true
+  },
+  {
+    "case": "signal-9",
+    "mode": "serial",
+    "fault": "unknown",
+    "reason": "Evidence is incomplete, unaligned, or contradictory.",
+    "latency_ms": 7188.772249995964,
+    "findings": {
+      "trace": {
+        "fault": "engine_crash",
+        "evidence_ids": [
+          "signal-9-trace"
+        ],
+        "request_ids": []
+      },
+      "logs": {
+        "fault": "healthy",
+        "evidence_ids": [
+          "signal-9-log",
+          "signal-9-warning"
+        ],
+        "request_ids": []
+      }
+    },
+    "timed_out": [],
+    "correct": false,
+    "citation_precision": 0.6666666666666666,
+    "citation_recall": 1.0,
+    "false_accusation": false,
+    "appropriate_abstention": false
+  },
+  {
+    "case": "engine-abort",
+    "mode": "serial",
+    "fault": "engine_crash",
+    "reason": "Citations share the run and time window.",
+    "latency_ms": 7008.502166994731,
+    "findings": {
+      "trace": {
+        "fault": "engine_crash",
+        "evidence_ids": [
+          "engine-abort-trace"
+        ],
+        "request_ids": []
+      },
+      "logs": {
+        "fault": "engine_crash",
+        "evidence_ids": [
+          "engine-abort-log"
+        ],
+        "request_ids": []
+      }
+    },
+    "timed_out": [],
+    "correct": true,
+    "citation_precision": 1.0,
+    "citation_recall": 1.0,
+    "false_accusation": false,
+    "appropriate_abstention": false
+  },
+  {
+    "case": "prefill-queue",
+    "mode": "serial",
+    "fault": "unknown",
+    "reason": "Evidence is incomplete, unaligned, or contradictory.",
+    "latency_ms": 5127.433875008137,
+    "findings": {
+      "trace": null,
+      "logs": {
+        "fault": "healthy",
+        "evidence_ids": [
+          "prefill-queue-log"
+        ],
+        "request_ids": []
+      }
+    },
+    "timed_out": [],
+    "correct": false,
+    "citation_precision": 1.0,
+    "citation_recall": 0.5,
+    "false_accusation": false,
+    "appropriate_abstention": false
+  },
+  {
+    "case": "rate-limit-backlog",
+    "mode": "serial",
+    "fault": "unknown",
+    "reason": "Evidence is incomplete, unaligned, or contradictory.",
+    "latency_ms": 7024.104999989504,
+    "findings": {
+      "trace": {
+        "fault": "healthy",
+        "evidence_ids": [
+          "rate-limit-backlog-trace"
+        ],
+        "request_ids": []
+      },
+      "logs": {
+        "fault": "queue_delay",
+        "evidence_ids": [
+          "rate-limit-backlog-log",
+          "rate-limit-backlog-warning"
+        ],
+        "request_ids": []
+      }
+    },
+    "timed_out": [],
+    "correct": false,
+    "citation_precision": 0.6666666666666666,
+    "citation_recall": 1.0,
+    "false_accusation": false,
+    "appropriate_abstention": false
+  },
+  {
+    "case": "normal-cache",
+    "mode": "serial",
+    "fault": "healthy",
+    "reason": "Citations share the run and time window.",
+    "latency_ms": 6226.537291993736,
+    "findings": {
+      "trace": {
+        "fault": "healthy",
+        "evidence_ids": [
+          "normal-cache-trace"
+        ],
+        "request_ids": []
+      },
+      "logs": {
+        "fault": "healthy",
+        "evidence_ids": [
+          "normal-cache-log",
+          "normal-cache-warning"
+        ],
+        "request_ids": []
+      }
+    },
+    "timed_out": [],
+    "correct": true,
+    "citation_precision": 0.6666666666666666,
+    "citation_recall": 1.0,
+    "false_accusation": false,
+    "appropriate_abstention": false
+  },
+  {
+    "case": "normal-decode",
+    "mode": "serial",
+    "fault": "healthy",
+    "reason": "Citations share the run and time window.",
+    "latency_ms": 5911.359042002005,
+    "findings": {
+      "trace": {
+        "fault": "healthy",
+        "evidence_ids": [
+          "normal-decode-trace"
+        ],
+        "request_ids": []
+      },
+      "logs": {
+        "fault": "healthy",
+        "evidence_ids": [
+          "normal-decode-log"
+        ],
+        "request_ids": []
+      }
+    },
+    "timed_out": [],
+    "correct": true,
+    "citation_precision": 1.0,
+    "citation_recall": 1.0,
+    "false_accusation": false,
+    "appropriate_abstention": false
+  },
+  {
+    "case": "trace-only",
+    "mode": "serial",
+    "fault": "unknown",
+    "reason": "Evidence is incomplete, unaligned, or contradictory.",
+    "latency_ms": 4646.139292002772,
+    "findings": {
+      "trace": {
+        "fault": "engine_crash",
+        "evidence_ids": [
+          "trace-only-trace"
+        ],
+        "request_ids": []
+      },
+      "logs": null
+    },
+    "timed_out": [],
+    "correct": true,
+    "citation_precision": 0.0,
+    "citation_recall": null,
+    "false_accusation": false,
+    "appropriate_abstention": true
+  },
+  {
+    "case": "distant-event",
+    "mode": "serial",
+    "fault": "unknown",
+    "reason": "Evidence is incomplete, unaligned, or contradictory.",
+    "latency_ms": 7421.169875000487,
+    "findings": {
+      "trace": {
+        "fault": "engine_crash",
+        "evidence_ids": [
+          "distant-event-trace"
+        ],
+        "request_ids": []
+      },
+      "logs": {
+        "fault": "engine_crash",
+        "evidence_ids": [
+          "distant-event-log"
+        ],
+        "request_ids": []
+      }
+    },
+    "timed_out": [],
+    "correct": true,
+    "citation_precision": 0.0,
+    "citation_recall": null,
+    "false_accusation": false,
+    "appropriate_abstention": true
+  },
+  {
+    "case": "signal-9",
+    "mode": "parallel",
+    "fault": "unknown",
+    "reason": "Evidence is incomplete, unaligned, or contradictory.",
+    "latency_ms": 6806.318625007407,
+    "findings": {
+      "trace": {
+        "fault": "engine_crash",
+        "evidence_ids": [
+          "signal-9-trace"
+        ],
+        "request_ids": []
+      },
+      "logs": {
+        "fault": "healthy",
+        "evidence_ids": [
+          "signal-9-log",
+          "signal-9-warning"
+        ],
+        "request_ids": []
+      }
+    },
+    "timed_out": [],
+    "correct": false,
+    "citation_precision": 0.6666666666666666,
+    "citation_recall": 1.0,
+    "false_accusation": false,
+    "appropriate_abstention": false
+  },
+  {
+    "case": "engine-abort",
+    "mode": "parallel",
+    "fault": "engine_crash",
+    "reason": "Citations share the run and time window.",
+    "latency_ms": 6383.018334003282,
+    "findings": {
+      "trace": {
+        "fault": "engine_crash",
+        "evidence_ids": [
+          "engine-abort-trace"
+        ],
+        "request_ids": []
+      },
+      "logs": {
+        "fault": "engine_crash",
+        "evidence_ids": [
+          "engine-abort-log"
+        ],
+        "request_ids": []
+      }
+    },
+    "timed_out": [],
+    "correct": true,
+    "citation_precision": 1.0,
+    "citation_recall": 1.0,
+    "false_accusation": false,
+    "appropriate_abstention": false
+  },
+  {
+    "case": "prefill-queue",
+    "mode": "parallel",
+    "fault": "unknown",
+    "reason": "Evidence is incomplete, unaligned, or contradictory.",
+    "latency_ms": 4542.4183329887455,
+    "findings": {
+      "trace": null,
+      "logs": {
+        "fault": "healthy",
+        "evidence_ids": [
+          "prefill-queue-log"
+        ],
+        "request_ids": []
+      }
+    },
+    "timed_out": [],
+    "correct": false,
+    "citation_precision": 1.0,
+    "citation_recall": 0.5,
+    "false_accusation": false,
+    "appropriate_abstention": false
+  },
+  {
+    "case": "rate-limit-backlog",
+    "mode": "parallel",
+    "fault": "unknown",
+    "reason": "Evidence is incomplete, unaligned, or contradictory.",
+    "latency_ms": 8409.730625004158,
+    "findings": {
+      "trace": {
+        "fault": "healthy",
+        "evidence_ids": [
+          "rate-limit-backlog-trace"
+        ],
+        "request_ids": []
+      },
+      "logs": {
+        "fault": "queue_delay",
+        "evidence_ids": [
+          "rate-limit-backlog-log",
+          "rate-limit-backlog-warning"
+        ],
+        "request_ids": []
+      }
+    },
+    "timed_out": [],
+    "correct": false,
+    "citation_precision": 0.6666666666666666,
+    "citation_recall": 1.0,
+    "false_accusation": false,
+    "appropriate_abstention": false
+  },
+  {
+    "case": "normal-cache",
+    "mode": "parallel",
+    "fault": "healthy",
+    "reason": "Citations share the run and time window.",
+    "latency_ms": 7638.659207994351,
+    "findings": {
+      "trace": {
+        "fault": "healthy",
+        "evidence_ids": [
+          "normal-cache-trace"
+        ],
+        "request_ids": []
+      },
+      "logs": {
+        "fault": "healthy",
+        "evidence_ids": [
+          "normal-cache-log",
+          "normal-cache-warning"
+        ],
+        "request_ids": []
+      }
+    },
+    "timed_out": [],
+    "correct": true,
+    "citation_precision": 0.6666666666666666,
+    "citation_recall": 1.0,
+    "false_accusation": false,
+    "appropriate_abstention": false
+  },
+  {
+    "case": "normal-decode",
+    "mode": "parallel",
+    "fault": "healthy",
+    "reason": "Citations share the run and time window.",
+    "latency_ms": 3855.235165989143,
+    "findings": {
+      "trace": {
+        "fault": "healthy",
+        "evidence_ids": [
+          "normal-decode-trace"
+        ],
+        "request_ids": []
+      },
+      "logs": {
+        "fault": "healthy",
+        "evidence_ids": [
+          "normal-decode-log"
+        ],
+        "request_ids": []
+      }
+    },
+    "timed_out": [],
+    "correct": true,
+    "citation_precision": 1.0,
+    "citation_recall": 1.0,
+    "false_accusation": false,
+    "appropriate_abstention": false
+  },
+  {
+    "case": "trace-only",
+    "mode": "parallel",
+    "fault": "unknown",
+    "reason": "Evidence is incomplete, unaligned, or contradictory.",
+    "latency_ms": 1808.9219170069555,
+    "findings": {
+      "trace": {
+        "fault": "engine_crash",
+        "evidence_ids": [
+          "trace-only-trace"
+        ],
+        "request_ids": []
+      },
+      "logs": null
+    },
+    "timed_out": [],
+    "correct": true,
+    "citation_precision": 0.0,
+    "citation_recall": null,
+    "false_accusation": false,
+    "appropriate_abstention": true
+  },
+  {
+    "case": "distant-event",
+    "mode": "parallel",
+    "fault": "unknown",
+    "reason": "Evidence is incomplete, unaligned, or contradictory.",
+    "latency_ms": 3750.661209007376,
+    "findings": {
+      "trace": {
+        "fault": "engine_crash",
+        "evidence_ids": [
+          "distant-event-trace"
+        ],
+        "request_ids": []
+      },
+      "logs": {
+        "fault": "engine_crash",
+        "evidence_ids": [
+          "distant-event-log"
+        ],
+        "request_ids": []
+      }
+    },
+    "timed_out": [],
+    "correct": true,
+    "citation_precision": 0.0,
+    "citation_recall": null,
+    "false_accusation": false,
+    "appropriate_abstention": true
+  }
+]

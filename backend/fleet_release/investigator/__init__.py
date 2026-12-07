@@ -21,7 +21,7 @@ SUMMARIES = {
 }
 
 
-def ollama_json(schema, instructions, snapshot):
+def ollama_json(schema, instructions, snapshot, *, options=None):
     payload = {
         "model": os.environ.get("FLEET_OLLAMA_MODEL", "qwen3:4b"),
         "stream": False,
@@ -32,6 +32,8 @@ def ollama_json(schema, instructions, snapshot):
             {"role": "user", "content": json.dumps(snapshot)},
         ],
     }
+    if options is not None:
+        payload["options"] = options
     request = Request(
         "http://127.0.0.1:11434/api/chat", data=json.dumps(payload).encode(),
         headers={"Content-Type": "application/json"},

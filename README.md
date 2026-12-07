@@ -1,9 +1,10 @@
 # Fleet Release Console
 
-Try a settings change on one device before it reaches the rest of the fleet.
-The console compares that test device with one on the old settings, pauses when
-readings start missing their deadlines, and lets an operator undo the change
-and verify recovery.
+Fleet Release Console tests a settings change on a small scale before a wider
+rollout. It compares baseline and candidate timings, shows which requests
+missed their deadlines, and lets an operator restore the previous settings
+and measure recovery. The same workflow supports a simulated device fleet
+and recorded NVIDIA GPU experiments.
 
 **[Open the hosted demo](https://fleet-release-console.vercel.app/)** ·
 **[Run locally](#quickstart)** · **[Reproduce the experiments](#experiments)**
@@ -16,10 +17,29 @@ and verify recovery.
 | --- | --- |
 | Device rollout | Send an update to a simulated device, see the rollout pause, and verify a rollback. |
 | Measured laptop benchmark | Replay a burst of readings and see which ones missed their deadlines. |
-| GPU inference | In the local showcase, open the measured T4 comparison to inspect a short reply while long jobs share the GPU. |
-| Inside an AI reply | Use the local showcase to step through draft verification and how Fleet matches trace and log evidence. Both scenes are illustrative. |
+| GPU inference | Open the measured T4 comparison in the showcase to inspect a short reply while long jobs share the GPU. |
+| Inside an AI reply | Step through draft verification and see how Fleet matches trace and log evidence. Both scenes are illustrative. |
 
-![The 3D replay follows draft tokens through the verifier and shows the rejected token leaving a separate path](docs/images/inference-lab.png)
+## Measured results
+
+| Experiment | Result |
+| --- | --- |
+| C++ laptop burst benchmark | The candidate averaged 9.72–9.75 ms yet missed 36 of 84 readings in each of five trials. Fleet paused all five and verified a separate recovery for each. |
+| CUDA RMSNorm on NVIDIA T4 | The custom operator had 29–53% lower median operation latency than PyTorch across six standalone cases. |
+| Two models sharing one T4 | All 360 scheduled requests completed across five baseline, candidate, and recovery trials. The two-job cap produced no repeatable short-reply improvement. |
+| Draft-assisted generation on T4 | All three deterministic output checks matched on vLLM 0.34.0. Drafting took 32–82% longer by median batch completion time across three offline workloads. |
+| Ollama incident diagnosis | The evidence-first combined model got 7 of 8 held-out synthetic cases correct. Both specialist arms got 5 of 8. The parallel arm finished in a median 5.46 s versus 6.62 s for the serial arm. |
+
+![Recorded T4 replay showing two model queues sharing a GPU and the inconclusive release decision](docs/images/t4-replay.png)
+
+<details>
+<summary>More screenshots</summary>
+
+![Measured laptop replay showing late readings waiting to run](docs/images/benchmark-queue.png)
+
+![Illustrative 3D replay showing a draft token rejected before text reaches the reader](docs/images/inference-lab.png)
+
+</details>
 
 ## Quickstart
 
@@ -63,7 +83,8 @@ Vite is running. The standalone showcase build also runs without the API.
 - [GPU experiments](docs/gpu-inference.md) cover the Phase 6 and 7 replays,
   configuration, exact commands, and five paired T4 results.
 - [Phase 8 workflow](benchmarks/inference/phase8/README.md) explains draft
-  comparison inputs, diagnosis controls, and current measurement status.
+  comparison inputs and diagnosis controls. The [follow-up results](benchmarks/inference/phase8/followup/README.md)
+  include raw timing samples and per-case holdout outcomes.
 
 ## Optional capabilities
 
@@ -119,7 +140,8 @@ See the [roadmap](docs/plans/README.md) for the GPU experiments, their evidence,
 Run `npm --prefix web run build:showcase` to produce the static site in
 `web/dist`. To preview the development version locally, visit
 [`/project.html`](http://127.0.0.1:5173/project.html) on the Vite server.
-Production uses the repository’s Vercel configuration.
+Vercel hosts the static showcase. Run the API, SQLite, and the optional
+Ollama integration locally.
 
 The showcase uses adapted 21st.dev Magic UI components.
 See the [component license](web/src/demo/magic-ui/LICENSE).

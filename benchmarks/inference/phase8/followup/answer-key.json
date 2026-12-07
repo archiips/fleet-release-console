@@ -1,0 +1,77 @@
+{
+  "worker-exit": {
+    "fault": "engine_crash",
+    "evidence": [
+      "worker-exit-trace",
+      "worker-exit-log"
+    ]
+  },
+  "admission-load": {
+    "fault": "queue_delay",
+    "evidence": [
+      "admission-load-trace",
+      "admission-load-log"
+    ]
+  },
+  "healthy-control": {
+    "fault": "healthy",
+    "evidence": [
+      "healthy-control-trace",
+      "healthy-control-log"
+    ]
+  },
+  "no-alignment": {
+    "fault": "unknown",
+    "evidence": []
+  },
+  "signal-9": {
+    "fault": "engine_crash",
+    "evidence": [
+      "signal-9-trace",
+      "signal-9-log"
+    ]
+  },
+  "engine-abort": {
+    "fault": "engine_crash",
+    "evidence": [
+      "engine-abort-trace",
+      "engine-abort-log"
+    ]
+  },
+  "prefill-queue": {
+    "fault": "queue_delay",
+    "evidence": [
+      "prefill-queue-trace",
+      "prefill-queue-log"
+    ]
+  },
+  "rate-limit-backlog": {
+    "fault": "queue_delay",
+    "evidence": [
+      "rate-limit-backlog-trace",
+      "rate-limit-backlog-log"
+    ]
+  },
+  "normal-cache": {
+    "fault": "healthy",
+    "evidence": [
+      "normal-cache-trace",
+      "normal-cache-log"
+    ]
+  },
+  "normal-decode": {
+    "fault": "healthy",
+    "evidence": [
+      "normal-decode-trace",
+      "normal-decode-log"
+    ]
+  },
+  "trace-only": {
+    "fault": "unknown",
+    "evidence": []
+  },
+  "distant-event": {
+    "fault": "unknown",
+    "evidence": []
+  }
+}

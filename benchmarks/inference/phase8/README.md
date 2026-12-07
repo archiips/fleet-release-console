@@ -5,6 +5,9 @@ The draft contract accepts matched version 3 artifacts. The local and public
 interfaces preserve the older artifact formats. The showcase explains the
 algorithms with labeled illustrations.
 
+The [follow-up report](followup/README.md) records the fixed-runtime T4
+qualification, offline timing pilot, and fresh diagnosis holdout.
+
 ## Draft comparison
 
 Qualify stock and draft-enabled vLLM servers separately with the same pinned

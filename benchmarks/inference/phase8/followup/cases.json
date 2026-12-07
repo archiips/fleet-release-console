@@ -1,0 +1,351 @@
+[
+  {
+    "split": "development",
+    "case": {
+      "schema_version": 1,
+      "id": "worker-exit",
+      "run": "worker-exit-run",
+      "provenance": "Fresh synthetic fixture",
+      "log_offset_ms": 0,
+      "traces": [
+        {
+          "id": "worker-exit-trace",
+          "run": "worker-exit-run",
+          "at_ms": 1000,
+          "text": "Stream broke while in progress after its worker exited.",
+          "request_id": "r-17"
+        }
+      ],
+      "logs": [
+        {
+          "id": "worker-exit-log",
+          "run": "worker-exit-run",
+          "at_ms": 1000,
+          "text": "Inference worker terminated unexpectedly.",
+          "request_id": null
+        }
+      ]
+    }
+  },
+  {
+    "split": "development",
+    "case": {
+      "schema_version": 1,
+      "id": "admission-load",
+      "run": "admission-load-run",
+      "provenance": "Fresh synthetic fixture",
+      "log_offset_ms": 0,
+      "traces": [
+        {
+          "id": "admission-load-trace",
+          "run": "admission-load-run",
+          "at_ms": 1000,
+          "text": "Waited 1500 ms in admission queue and ran for 45 ms.",
+          "request_id": "r-17"
+        }
+      ],
+      "logs": [
+        {
+          "id": "admission-load-log",
+          "run": "admission-load-run",
+          "at_ms": 1000,
+          "text": "Admission backlog crossed capacity and requests waited.",
+          "request_id": null
+        }
+      ]
+    }
+  },
+  {
+    "split": "development",
+    "case": {
+      "schema_version": 1,
+      "id": "healthy-control",
+      "run": "healthy-control-run",
+      "provenance": "Fresh synthetic fixture",
+      "log_offset_ms": 0,
+      "traces": [
+        {
+          "id": "healthy-control-trace",
+          "run": "healthy-control-run",
+          "at_ms": 1000,
+          "text": "Stream finished within its 250 ms budget.",
+          "request_id": "r-17"
+        }
+      ],
+      "logs": [
+        {
+          "id": "healthy-control-log",
+          "run": "healthy-control-run",
+          "at_ms": 1000,
+          "text": "Worker completed requests normally.",
+          "request_id": null
+        }
+      ]
+    }
+  },
+  {
+    "split": "development",
+    "case": {
+      "schema_version": 1,
+      "id": "no-alignment",
+      "run": "no-alignment-run",
+      "provenance": "Fresh synthetic fixture",
+      "log_offset_ms": null,
+      "traces": [
+        {
+          "id": "no-alignment-trace",
+          "run": "no-alignment-run",
+          "at_ms": 1000,
+          "text": "Worker exited midstream.",
+          "request_id": "r-17"
+        }
+      ],
+      "logs": [
+        {
+          "id": "no-alignment-log",
+          "run": "no-alignment-run",
+          "at_ms": 1000,
+          "text": "Inference process exited.",
+          "request_id": null
+        }
+      ]
+    }
+  },
+  {
+    "split": "holdout",
+    "case": {
+      "schema_version": 1,
+      "id": "signal-9",
+      "run": "signal-9-run",
+      "provenance": "Fresh synthetic fixture",
+      "log_offset_ms": 0,
+      "traces": [
+        {
+          "id": "signal-9-trace",
+          "run": "signal-9-run",
+          "at_ms": 1000,
+          "text": "Content stopped after the assigned process died; no terminal response arrived.",
+          "request_id": "r-17"
+        }
+      ],
+      "logs": [
+        {
+          "id": "signal-9-log",
+          "run": "signal-9-run",
+          "at_ms": 1000,
+          "text": "Serving child took SIGKILL and supervisor replaced it.",
+          "request_id": null
+        },
+        {
+          "id": "signal-9-warning",
+          "run": "signal-9-run",
+          "at_ms": 10040,
+          "text": "Tokenizer cache refreshed.",
+          "request_id": null
+        }
+      ]
+    }
+  },
+  {
+    "split": "holdout",
+    "case": {
+      "schema_version": 1,
+      "id": "engine-abort",
+      "run": "engine-abort-run",
+      "provenance": "Fresh synthetic fixture",
+      "log_offset_ms": -120,
+      "traces": [
+        {
+          "id": "engine-abort-trace",
+          "run": "engine-abort-run",
+          "at_ms": 1000,
+          "text": "Stream terminated mid-response because its serving engine aborted.",
+          "request_id": "r-17"
+        }
+      ],
+      "logs": [
+        {
+          "id": "engine-abort-log",
+          "run": "engine-abort-run",
+          "at_ms": 1120,
+          "text": "Supervisor observed the inference engine exit non-zero.",
+          "request_id": null
+        }
+      ]
+    }
+  },
+  {
+    "split": "holdout",
+    "case": {
+      "schema_version": 1,
+      "id": "prefill-queue",
+      "run": "prefill-queue-run",
+      "provenance": "Fresh synthetic fixture",
+      "log_offset_ms": 0,
+      "traces": [
+        {
+          "id": "prefill-queue-trace",
+          "run": "prefill-queue-run",
+          "at_ms": 1000,
+          "text": "Admission took 940 ms; execution took 70 ms.",
+          "request_id": "r-17"
+        }
+      ],
+      "logs": [
+        {
+          "id": "prefill-queue-log",
+          "run": "prefill-queue-run",
+          "at_ms": 1000,
+          "text": "An admission semaphore kept requests queued for almost a second.",
+          "request_id": null
+        }
+      ]
+    }
+  },
+  {
+    "split": "holdout",
+    "case": {
+      "schema_version": 1,
+      "id": "rate-limit-backlog",
+      "run": "rate-limit-backlog-run",
+      "provenance": "Fresh synthetic fixture",
+      "log_offset_ms": 0,
+      "traces": [
+        {
+          "id": "rate-limit-backlog-trace",
+          "run": "rate-limit-backlog-run",
+          "at_ms": 1000,
+          "text": "Request waited in admission for 2200 ms; content streamed normally after admission.",
+          "request_id": "r-17"
+        }
+      ],
+      "logs": [
+        {
+          "id": "rate-limit-backlog-log",
+          "run": "rate-limit-backlog-run",
+          "at_ms": 1000,
+          "text": "Serving process reported increased admission queue wait.",
+          "request_id": null
+        },
+        {
+          "id": "rate-limit-backlog-warning",
+          "run": "rate-limit-backlog-run",
+          "at_ms": 10040,
+          "text": "Worker restarted deliberately much later.",
+          "request_id": null
+        }
+      ]
+    }
+  },
+  {
+    "split": "holdout",
+    "case": {
+      "schema_version": 1,
+      "id": "normal-cache",
+      "run": "normal-cache-run",
+      "provenance": "Fresh synthetic fixture",
+      "log_offset_ms": 0,
+      "traces": [
+        {
+          "id": "normal-cache-trace",
+          "run": "normal-cache-run",
+          "at_ms": 1000,
+          "text": "Response completed in 90 ms against a 200 ms deadline.",
+          "request_id": "r-17"
+        }
+      ],
+      "logs": [
+        {
+          "id": "normal-cache-log",
+          "run": "normal-cache-run",
+          "at_ms": 1000,
+          "text": "Health checks and request completions normal.",
+          "request_id": null
+        },
+        {
+          "id": "normal-cache-warning",
+          "run": "normal-cache-run",
+          "at_ms": 10040,
+          "text": "Cache capacity warning emitted by backup worker.",
+          "request_id": null
+        }
+      ]
+    }
+  },
+  {
+    "split": "holdout",
+    "case": {
+      "schema_version": 1,
+      "id": "normal-decode",
+      "run": "normal-decode-run",
+      "provenance": "Fresh synthetic fixture",
+      "log_offset_ms": 0,
+      "traces": [
+        {
+          "id": "normal-decode-trace",
+          "run": "normal-decode-run",
+          "at_ms": 1000,
+          "text": "First content and completion both met budget without retries.",
+          "request_id": "r-17"
+        }
+      ],
+      "logs": [
+        {
+          "id": "normal-decode-log",
+          "run": "normal-decode-run",
+          "at_ms": 1000,
+          "text": "All streaming requests closed successfully.",
+          "request_id": null
+        }
+      ]
+    }
+  },
+  {
+    "split": "holdout",
+    "case": {
+      "schema_version": 1,
+      "id": "trace-only",
+      "run": "trace-only-run",
+      "provenance": "Fresh synthetic fixture",
+      "log_offset_ms": 0,
+      "traces": [
+        {
+          "id": "trace-only-trace",
+          "run": "trace-only-run",
+          "at_ms": 1000,
+          "text": "Stream broke after engine exit.",
+          "request_id": "r-17"
+        }
+      ],
+      "logs": []
+    }
+  },
+  {
+    "split": "holdout",
+    "case": {
+      "schema_version": 1,
+      "id": "distant-event",
+      "run": "distant-event-run",
+      "provenance": "Fresh synthetic fixture",
+      "log_offset_ms": 0,
+      "traces": [
+        {
+          "id": "distant-event-trace",
+          "run": "distant-event-run",
+          "at_ms": 1000,
+          "text": "Stream ended when assigned worker exited.",
+          "request_id": "r-17"
+        }
+      ],
+      "logs": [
+        {
+          "id": "distant-event-log",
+          "run": "distant-event-run",
+          "at_ms": 6500,
+          "text": "Inference engine exited, but at a distant timestamp.",
+          "request_id": null
+        }
+      ]
+    }
+  }
+]
