@@ -142,3 +142,19 @@ test('pausing freezes token positions and resume continues from that time', asyn
   await page.getByRole('button', { name: 'Resume replay' }).click();
   await expect(page.getByRole('button', { name: 'Replay the 7 readings' })).toBeVisible();
 });
+
+test('Kafka replay shows the recorded restart on mobile', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/project.html#kafka-recovery');
+  const replay = page.getByRole('region', { name: 'What happens if the rollout worker stops?' });
+  await replay.getByRole('button', { name: 'Result waits' }).click();
+  await expect(replay.getByText('Candidate result waiting')).toBeVisible();
+  await replay.getByRole('button', { name: 'Worker catches up' }).click();
+  await expect(replay.getByText('Baseline and candidate each saved once')).toBeVisible();
+  await replay.getByRole('button', { name: 'Play recovery' }).click();
+  await expect(replay.getByRole('button', { name: 'Rollback verified' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(replay.getByRole('row', { name: 'Restarted 6 4 Rollback verified' })).toBeVisible();
+  await expect(replay.getByText(/6\.06 seconds/)).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+});

@@ -1,0 +1,73 @@
+.kafka-replay {
+  scroll-margin-top: 2rem;
+}
+
+.kafka-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin: 1rem 0;
+}
+
+.kafka-controls button {
+  color: var(--ink);
+  background: #241d36;
+  border: 1px solid #5c4b78;
+}
+
+.kafka-controls button:first-child,
+.kafka-controls button[aria-pressed="true"] {
+  background: #453467;
+  border-color: #bfa2ff;
+}
+
+.kafka-stage {
+  padding: 1rem;
+  background: #1a1627;
+  border: 1px solid #45375d;
+  border-radius: .8rem;
+  margin-bottom: 1rem;
+}
+
+.kafka-stage p {
+  margin-top: 0;
+  min-height: 3em;
+}
+
+.kafka-replay .kafka-lanes {
+  display: grid;
+  grid-template-columns: 1fr 2fr 1.4fr;
+  gap: .75rem;
+  margin: 0;
+}
+
+.kafka-lanes > div {
+  padding: .75rem;
+  border-left: 2px solid #7966af;
+  background: #211a32;
+}
+
+.kafka-lanes dd {
+  margin: .35rem 0 0;
+}
+
+.kafka-lanes dd[data-offline="true"] {
+  color: #ffc099;
+}
+
+.kafka-lanes ul {
+  margin: 0;
+  padding-left: 1.15rem;
+}
+
+.kafka-replay caption {
+  text-align: left;
+  font-weight: 700;
+  padding-bottom: .4rem;
+}
+
+@media (max-width: 640px) {
+  .kafka-replay .kafka-lanes {
+    grid-template-columns: 1fr;
+  }
+}

@@ -6,6 +6,7 @@ import { InferenceReview, type InferenceReport } from '../InferenceReview';
 import sample from './inference-sample.json';
 import measuredInference from './inference-t4.json';
 import { InferenceLab } from './InferenceLab';
+import { KafkaReplay } from './KafkaReplay';
 import { MeasuredReplay } from './MeasuredReplay';
 import { FleetScene } from './FleetScene';
 import { FleetTopology } from './FleetTopology';
@@ -109,6 +110,7 @@ function Showcase() {
         <InferenceReview sample={measuredInference as InferenceReport} anchor="measured-inference" />
       </details>
       <InferenceLab />
+      <KafkaReplay />
 
       <section className="project-details" id="system" aria-labelledby="how-heading">
         <h2 id="how-heading">How the system works</h2>

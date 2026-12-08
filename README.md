@@ -15,6 +15,7 @@ and recorded NVIDIA GPU experiments.
 
 | Walkthrough | What you can see |
 | --- | --- |
+| Kafka recovery | Watch Fleet catch up after a simulated rollout worker crashes. |
 | Device rollout | Send an update to a simulated device, see the rollout pause, and verify a rollback. |
 | Measured laptop benchmark | Replay a burst of readings and see which ones missed their deadlines. |
 | GPU inference | Open the measured T4 comparison in the showcase to inspect a short reply while long jobs share the GPU. |
@@ -94,6 +95,7 @@ Vite is running. The standalone showcase build also runs without the API.
 | Compare measured latency and test an Ollama-proposed follow-up | [Laptop benchmark and reproducible commands](docs/host-benchmark.md) |
 | Flash a Pico 2 W and collect USB timing traces | [Firmware build and capture guide](firmware/README.md) |
 | Run MQTT or trigger a virtual disconnect from Node-RED | [Optional local MQTT and Node-RED](docs/simulation-and-integrations.md#optional-local-mqtt-and-node-red) |
+| Replay device events after a consumer crash | [Local Kafka recovery demo](docs/kafka-recovery.md) |
 
 ## Contribute
 

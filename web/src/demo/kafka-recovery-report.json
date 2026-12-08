@@ -1,0 +1,30 @@
+{
+  "source": "simulated_devices",
+  "uninterrupted": {
+    "status": "recovered",
+    "pause_reason": "deadline_regression",
+    "unique_events": 6,
+    "measurements": 4,
+    "commands": 2,
+    "topic": "fleet-recovery-21993fd450154e00b5676d1e097a4a17",
+    "catch_up_ms": null,
+    "pending_offsets_at_restart": [],
+    "redelivered_offsets": []
+  },
+  "restarted": {
+    "status": "recovered",
+    "pause_reason": "deadline_regression",
+    "unique_events": 6,
+    "measurements": 4,
+    "commands": 2,
+    "topic": "fleet-recovery-7c9013debdf045748a57b1c1fd64363e",
+    "catch_up_ms": 6061.6,
+    "pending_offsets_at_restart": [
+      1,
+      2
+    ],
+    "redelivered_offsets": [
+      1
+    ]
+  }
+}
