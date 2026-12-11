@@ -8,6 +8,7 @@ import math
 from pathlib import Path
 import statistics
 import subprocess
+from datetime import UTC, datetime
 from typing import Literal
 
 from pydantic import BaseModel
@@ -141,11 +142,13 @@ def main():
         pairs = []
         for index in range(args.trials):
             order = MODES if index % 2 == 0 else MODES[::-1]
-            rows = {
-                mode: run_trial(binary, scenario, mode, args.output / f"{scenario}-{index + 1}-{mode}.csv",
-                                scripted=args.check_contract)
-                for mode in order
-            }
+            rows, windows = {}, {}
+            for mode in order:
+                started_at = datetime.now(UTC)
+                trace, rows[mode] = read_trial(binary, scenario, mode, scripted=args.check_contract)
+                ended_at = datetime.now(UTC)
+                windows[mode] = {"started_at": started_at.isoformat(), "ended_at": ended_at.isoformat()}
+                (args.output / f"{scenario}-{index + 1}-{mode}.csv").write_text(trace)
             if schedule(rows["immediate"]) != schedule(rows["batched"]):
                 raise ValueError(f"Unmatched schedules in {scenario}, trial {index + 1}")
             baseline, candidate = (summarize(rows[mode]) for mode in MODES)
@@ -154,6 +157,8 @@ def main():
             decision = verdict(baseline, candidate)
             pair = {
                 "trial": index + 1, "run_order": order, "baseline": baseline, "candidate": candidate,
+                "deadlines_us": sorted({int(row["deadline_us"]) for row in rows["batched"]}),
+                "windows": windows,
                 "average_only": "pass" if mean is not None and mean <= deadline else "pause",
                 "deadline_gate": decision,
             }

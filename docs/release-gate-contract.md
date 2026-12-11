@@ -41,5 +41,46 @@ and artifact trust boundary establishes its provenance.
 The [contract fixtures](../backend/tests/fixtures/gate/) provide a shared policy
 and expected target with healthy, regression, and insufficient evidence packets.
 
+## Local evaluation
+
+From the repository root, run the checked-in healthy fixture:
+
+```sh
+uv run --project backend --locked fleet-gate evaluate \
+  --policy backend/tests/fixtures/gate/policy.json \
+  --target backend/tests/fixtures/gate/target.json \
+  --evidence backend/tests/fixtures/gate/evidence-healthy.json \
+  --output decision.json
+```
+
+Supply the expected target from staging metadata. The CLI prints the status
+and reason and writes a deterministic decision JSON with the evaluator version
+for exits 0 (pass), 1 (block), and 2 (inconclusive). Exit 3 indicates an input
+or evaluation error. Use a fresh output path for each run. An error does not
+replace an earlier decision at the same path.
+
+## Host benchmark adapter
+
+Use `fleet-gate adapt-host` to convert one scenario and trial from a
+[host benchmark](host-benchmark.md) `report.json`. The adapter reads the
+aggregate report. The benchmark's raw CSV traces can stay local.
+
+```sh
+uv run --project backend --locked fleet-gate adapt-host \
+  --report /path/to/report.json --observed observed.json \
+  --workload-id fleet-host-v1-default-warmup --scenario burst --trial 1 \
+  --output host-evidence.json
+```
+
+`observed.json` has the same fields as a target file. Fill it from the
+collector's release and artifact or configuration records. Supply the expected
+target independently when evaluating `host-evidence.json`. The adapter adds
+the scenario and clock type to the workload ID so measured and scripted
+trials have distinct identities. Scripted trials are for verification.
+Regenerate older reports to capture the collection windows and common deadline.
+
+The [external measurement example](../examples/release-gate/) shows the same
+evaluation flow from a workload-owned CSV summary.
+
 The [phased plan](plans/09-factory-release-gate.md) covers the CLI and CI
 integration. In CI, only an explicit pass for the expected target may promote.

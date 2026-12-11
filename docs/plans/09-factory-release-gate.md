@@ -27,8 +27,8 @@ Start with an offline CLI and a reusable GitHub Actions workflow. A hosted API a
 
 ## Phase 2 · Ship the local command and evidence report
 
-- [ ] Expose `fleet-gate evaluate --policy policy.json --evidence evidence.json --output decision.json` through `backend/pyproject.toml` and a thin CLI module. Use exit codes 0 for pass, 1 for block, 2 for inconclusive, and 3 for invalid input or evaluation error. Record policy and evidence digests, evaluated IDs, thresholds, counts, reason codes, and evaluator version.
-- [ ] Add one adapter from the current host benchmark output and one example that starts with external measurements. Put the latter in `examples/release-gate/`. Keep raw traces optional and local by default. Publish a small human-readable summary alongside JSON.
+- [x] Expose `fleet-gate evaluate --policy policy.json --target target.json --evidence evidence.json --output decision.json` through `backend/pyproject.toml` and a thin CLI module. Use exit codes 0 for pass, 1 for block, 2 for inconclusive, and 3 for invalid input or evaluation error. Record policy and evidence digests, evaluated IDs, thresholds, counts, reason codes, and evaluator version.
+- [x] Add one adapter from the current host benchmark output and one example that starts with external measurements. Put the latter in `examples/release-gate/`. Keep raw traces optional and local by default. Publish a small human-readable summary alongside JSON.
 - **Exit gate:** A clean checkout can run healthy, regression, and insufficient-evidence fixtures and observe the expected exit codes. Repeat identical inputs and compare canonical decisions. No API server, model, Kafka, or hardware is needed for the example.
 
 ## Phase 3 · Make it a real CI promotion dependency
