@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "min_samples": 20,
+  "max_baseline_miss_bps": 500,
+  "max_candidate_miss_bps": 1000,
+  "max_miss_increase_bps": 500
+}

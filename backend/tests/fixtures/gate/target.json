@@ -1,0 +1,5 @@
+{
+  "release_id": "r1",
+  "baseline_id": "sha:base",
+  "candidate_id": "sha:new"
+}

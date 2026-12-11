@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "release_id": "r1",
+  "baseline_id": "sha:base",
+  "candidate_id": "sha:new",
+  "baseline": {
+    "workload_id": "burst-v1",
+    "deadline_us": 10000,
+    "started_at": "2026-12-10T12:00:00Z",
+    "ended_at": "2026-12-10T12:00:10Z",
+    "closed": true,
+    "scheduled": 19,
+    "completed": 19,
+    "late": 0,
+    "artifact_id": "sha:base"
+  },
+  "candidate": {
+    "workload_id": "burst-v1",
+    "deadline_us": 10000,
+    "started_at": "2026-12-10T12:00:00Z",
+    "ended_at": "2026-12-10T12:00:10Z",
+    "closed": true,
+    "scheduled": 19,
+    "completed": 19,
+    "late": 0,
+    "artifact_id": "sha:new"
+  }
+}
