@@ -1,0 +1,149 @@
+name: Evaluate Fleet release gate
+
+on:
+  workflow_call:
+    inputs:
+      artifact-id:
+        description: Artifact ID emitted by the trusted staging job in this run
+        required: true
+        type: string
+      target-json:
+        description: Expected target JSON from trusted staging metadata
+        required: true
+        type: string
+      policy-json:
+        description: Policy JSON supplied by the protected caller workflow
+        required: true
+        type: string
+    outputs:
+      status:
+        description: Gate status, or error if a valid decision could not be made
+        value: ${{ jobs.evaluate.outputs.status }}
+
+permissions:
+  contents: read
+
+jobs:
+  evaluate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    outputs:
+      status: ${{ steps.evaluate.outputs.status || 'error' }}
+    steps:
+      - name: Initialize redacted result and validate artifact ID
+        id: prepare
+        env:
+          ARTIFACT_ID: ${{ inputs.artifact-id }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/fleet-gate-result"
+          printf '{"status":"error","reason":"evaluation_unavailable","run_id":"%s","run_attempt":"%s"}\n' \
+            "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > "$RUNNER_TEMP/fleet-gate-result/decision.json"
+          if [[ ! "$ARTIFACT_ID" =~ ^[1-9][0-9]*$ ]]; then
+            echo "Expected one staging artifact ID." >&2
+            exit 1
+          fi
+          printf 'artifact-id=%s\n' "$ARTIFACT_ID" >> "$GITHUB_OUTPUT"
+
+      - name: Check out pinned evaluator
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: archiips/fleet-release-console
+          ref: 16d82a8a1e14d4083ceb9a09a6c3838ab55ec171
+          path: evaluator
+          persist-credentials: false
+
+      - name: Download same-run staging evidence
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          artifact-ids: ${{ inputs.artifact-id }}
+          path: ${{ runner.temp }}/fleet-gate-input
+          digest-mismatch: error
+
+      - name: Set up evaluator runtime
+        uses: astral-sh/setup-uv@94527f2e458b27549849d47d273a16bec83a01e9 # v7
+        with:
+          python-version: '3.13'
+          version: '0.11.10'
+          enable-cache: false
+
+      - name: Evaluate and redact
+        id: evaluate
+        env:
+          TARGET_JSON: ${{ inputs.target-json }}
+          POLICY_JSON: ${{ inputs.policy-json }}
+        run: |
+          python3 - <<'PY'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+          import subprocess
+          from tempfile import TemporaryDirectory
+
+          root = Path(os.environ["RUNNER_TEMP"])
+          source = root / "fleet-gate-input"
+          output = root / "fleet-gate-result" / "decision.json"
+          summary = {
+              "status": "error",
+              "reason": "invalid_staging_artifact",
+              "run_id": os.environ["GITHUB_RUN_ID"],
+              "run_attempt": os.environ["GITHUB_RUN_ATTEMPT"],
+          }
+
+          def read_input(name, maximum):
+              path = source / name
+              if path.is_symlink() or not path.is_file() or path.stat().st_size > maximum:
+                  raise ValueError(name)
+              return path.read_bytes()
+
+          try:
+              identity = json.loads(read_input("run.json", 4096))
+              if identity != {key: summary[key] for key in ("run_id", "run_attempt")}:
+                  raise ValueError("staging run identity mismatch")
+              evidence = read_input("evidence.json", 65536)
+              summary["evidence_bytes_sha256"] = hashlib.sha256(evidence).hexdigest()
+              with TemporaryDirectory(dir=root) as directory:
+                  work = Path(directory)
+                  target, policy, packet = (work / name for name in ("target.json", "policy.json", "evidence.json"))
+                  target.write_text(os.environ["TARGET_JSON"], encoding="utf-8")
+                  policy.write_text(os.environ["POLICY_JSON"], encoding="utf-8")
+                  packet.write_bytes(evidence)
+                  decision = work / "decision.json"
+                  summary["reason"] = "evaluation_unavailable"
+                  result = subprocess.run(
+                      ["uv", "run", "--project", "evaluator/backend", "--locked", "--no-dev",
+                       "fleet-gate", "evaluate", "--target", str(target), "--policy", str(policy),
+                       "--evidence", str(packet), "--output", str(decision)],
+                      capture_output=True, timeout=120, check=False,
+                  )
+                  expected = {0: "pass", 1: "block", 2: "inconclusive"}.get(result.returncode)
+                  if expected is None:
+                      raise ValueError("evaluation returned no decision")
+                  report = json.loads(decision.read_bytes())
+                  if report["status"] != expected:
+                      raise ValueError("evaluator status disagreed with exit code")
+                  summary.update({key: report[key] for key in (
+                      "status", "reason", "evaluator_version", "policy_sha256", "evidence_sha256",
+                      "baseline_scheduled", "candidate_scheduled", "baseline_misses", "candidate_misses",
+                  )})
+          except subprocess.TimeoutExpired:
+              summary["reason"] = "evaluation_timeout"
+          except (OSError, KeyError, TypeError, ValueError):
+              pass
+
+          output.write_text(json.dumps(summary, sort_keys=True) + "\n", encoding="utf-8")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as stream:
+              print(f"status={summary['status']}", file=stream)
+          print(f"Fleet release gate: {summary['status']} ({summary['reason']})")
+          raise SystemExit(0 if summary["status"] == "pass" else 1)
+          PY
+
+      - name: Upload redacted result
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: fleet-gate-decision-${{ steps.prepare.outputs.artifact-id || 'invalid' }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/fleet-gate-result/decision.json
+          if-no-files-found: error
+          retention-days: 7
+          overwrite: false

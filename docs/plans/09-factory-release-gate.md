@@ -37,6 +37,23 @@ Start with an offline CLI and a reusable GitHub Actions workflow. A hosted API a
 - [ ] Keep policy and evaluator revisions protected from changes by the candidate under test. Bind evidence to the expected staged artifact and exact run. Give measurement and evaluation jobs read-only permissions. Keep actual deployment credentials in the protected promotion job. Treat artifact strings as data and avoid shell interpolation.
 - **Exit gate:** In a separate repository, healthy evidence reaches a mock promotion. Regression, missing evidence, bad identity, evaluator failure, and timeout each prevent it. Verify job conditions and uploaded decision artifacts. A digest records the bytes evaluated. The workflow's trust boundary determines who may generate them.
 
+Start with the reusable workflow. A protected caller supplies policy and
+expected target separately from the staging bundle. The trusted staging
+job uploads `evidence.json` and `run.json` with string fields `run_id` and
+`run_attempt`, then passes the resulting artifact ID to the gate. A rerun
+must stage fresh evidence. The workflow pins the evaluator and the actions
+to full commit SHAs. It uploads a redacted result with reason, counts and
+digests, and only an explicit pass succeeds. Review which users can change
+the caller or upload staging artifacts before enabling enforcement.
+
+Then document a caller that runs in shadow mode by default. In a sandbox,
+enable a credential-free mock promotion job behind a successful gate job
+and its explicit `pass` output. Exercise the exit-gate cases in the separate
+repository and inspect both the job graph and the downloadable summaries.
+Use the [sample caller and trial instructions](../../examples/release-gate/github-actions.md).
+[Reusable workflows](https://docs.github.com/en/actions/how-tos/reuse-automations/reuse-workflows)
+· [GitHub Actions security guidance](https://docs.github.com/en/actions/reference/security/secure-use)
+
 ## Phase 4 · Verify recovery and pilot with a real consumer
 
 - [ ] Define a separate recovery command or mode that links to the blocked release and a new rollback operation, verifies the previously healthy version is restored, and evaluates fresh measurements. The existing deployer performs the rollback. Keep failed or inconclusive recovery visible and independent of the blocked promotion.

@@ -27,3 +27,6 @@ target from deployment metadata separately. Use immutable artifact IDs. Mark
 a window closed only when the collector can account for all offered attempts,
 including attempts that never completed. The gate takes the per-run summaries.
 Any request-level traces can stay with your collector.
+
+To trial the same promotion rule in GitHub Actions, use the
+[sandbox caller and verification instructions](github-actions.md).

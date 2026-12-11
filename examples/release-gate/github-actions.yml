@@ -1,0 +1,106 @@
+name: Fleet gate sandbox
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Shadow first, then enforce for mock promotion trials
+        type: choice
+        options: [shadow, enforce]
+        default: shadow
+      scenario:
+        description: Synthetic staging case
+        type: choice
+        options: [healthy, regression, insufficient, missing-evidence, wrong-artifact, stale-attempt, invalid-evidence]
+        default: healthy
+
+permissions:
+  contents: read
+
+jobs:
+  stage:
+    name: Synthetic staging
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    outputs:
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
+      target-json: ${{ steps.collect.outputs.target-json }}
+    steps:
+      - name: Record staging target and measurements separately
+        id: collect
+        env:
+          SCENARIO: ${{ inputs.scenario }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          scenario = os.environ["SCENARIO"]
+          output = Path(os.environ["RUNNER_TEMP"]) / "fleet-synthetic-evidence"
+          output.mkdir()
+          attempt = os.environ["GITHUB_RUN_ATTEMPT"]
+          identity = {
+              "run_id": os.environ["GITHUB_RUN_ID"],
+              "run_attempt": str(int(attempt) - 1) if scenario == "stale-attempt" else attempt,
+          }
+          (output / "run.json").write_text(json.dumps(identity), encoding="utf-8")
+
+          # In production the deployer supplies these identities independently.
+          target = {"release_id": "sandbox-release", "baseline_id": "build-old", "candidate_id": "build-new"}
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as stream:
+              print("target-json=" + json.dumps(target), file=stream)
+
+          # This block stands in for the measurement collector.
+          packet = {
+              "schema_version": 1, "release_id": "sandbox-release",
+              "baseline_id": "build-old", "candidate_id": "build-new",
+          }
+          scheduled = 19 if scenario == "insufficient" else 100
+          measurement = {
+              "workload_id": "sandbox-burst-v1-warm", "deadline_us": 5000,
+              "started_at": "2026-12-10T12:00:00Z", "ended_at": "2026-12-10T12:00:10Z",
+              "closed": True, "scheduled": scheduled, "completed": scheduled, "late": 0,
+          }
+          packet["baseline"] = dict(measurement, artifact_id="build-old")
+          packet["candidate"] = dict(
+              measurement,
+              artifact_id="build-stale" if scenario == "wrong-artifact" else "build-new",
+              late=11 if scenario == "regression" else 0,
+          )
+          if scenario != "missing-evidence":
+              evidence = "{" if scenario == "invalid-evidence" else json.dumps(packet)
+              (output / "evidence.json").write_text(evidence, encoding="utf-8")
+          PY
+
+      - name: Upload synthetic staging bundle
+        id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: fleet-sandbox-input-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/fleet-synthetic-evidence/
+          if-no-files-found: error
+          retention-days: 7
+
+  gate:
+    needs: stage
+    # Replace the zero SHA with the approved Fleet workflow commit before installing.
+    uses: archiips/fleet-release-console/.github/workflows/release-gate.yml@0000000000000000000000000000000000000000
+    with:
+      artifact-id: ${{ needs.stage.outputs.artifact-id }}
+      target-json: ${{ needs.stage.outputs.target-json }}
+      policy-json: >-
+        {"schema_version":1,"min_samples":20,"max_baseline_miss_bps":500,
+        "max_candidate_miss_bps":1000,"max_miss_increase_bps":500}
+
+  promote:
+    name: Mock promotion
+    needs: gate
+    if: ${{ inputs.mode == 'enforce' && needs.gate.result == 'success' && needs.gate.outputs.status == 'pass' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    permissions: {}
+    environment: fleet-mock-promotion
+    steps:
+      - name: Record mock promotion
+        run: echo "Mock promotion reached."
