@@ -9,10 +9,12 @@ from tempfile import NamedTemporaryFile
 from pydantic import BaseModel, ValidationError
 
 from .gate import Evidence, Policy, Target, evaluate
+from .gate_recovery import PromotionReport, RecoveryEvidence, RollbackTarget, evaluate_recovery
 from .host_gate_adapter import adapt_host_report
 
 EVALUATOR_VERSION = "1.0.0"
 EXIT_CODES = {"pass": 0, "block": 1, "inconclusive": 2}
+RECOVERY_EXIT_CODES = {"recovered": 0, "failed": 1, "inconclusive": 2}
 
 
 class GateArgumentParser(argparse.ArgumentParser):
@@ -47,6 +49,11 @@ def require_separate_output(output: Path, *inputs: Path) -> None:
         raise ValueError("output must be separate from the inputs")
 
 
+def write_report(output: Path, decision: BaseModel) -> None:
+    report = {"evaluator_version": EVALUATOR_VERSION, **decision.model_dump(mode="json")}
+    write_json(output, json.dumps(report, sort_keys=True, separators=(",", ":")))
+
+
 def adapt_host(args: argparse.Namespace) -> int:
     try:
         require_separate_output(args.output, args.report, args.observed)
@@ -66,6 +73,30 @@ def adapt_host(args: argparse.Namespace) -> int:
     return 0
 
 
+def recover(args: argparse.Namespace) -> int:
+    try:
+        require_separate_output(
+            args.output, args.blocked_decision, args.blocked_evidence, args.rollback_target, args.evidence,
+        )
+        blocked = read_model(args.blocked_decision, PromotionReport)
+        if blocked.evaluator_version != EVALUATOR_VERSION:
+            raise ValueError("blocked decision uses an unsupported evaluator version")
+        blocked_evidence = read_model(args.blocked_evidence, Evidence)
+        target = read_model(args.rollback_target, RollbackTarget)
+        evidence = read_model(args.evidence, RecoveryEvidence)
+        decision = evaluate_recovery(blocked, blocked_evidence, target, evidence)
+        write_report(args.output, decision)
+    except (OSError, ValueError) as exc:
+        print(f"fleet-gate: {exc}", file=sys.stderr)
+        return 3
+    except Exception:
+        print("fleet-gate: recovery evaluation failed", file=sys.stderr)
+        return 3
+
+    print(f"{decision.status}: {decision.reason}")
+    return RECOVERY_EXIT_CODES[decision.status]
+
+
 def main() -> int:
     parser = GateArgumentParser(prog="fleet-gate", description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -81,9 +112,17 @@ def main() -> int:
     adapter.add_argument("--scenario", required=True)
     adapter.add_argument("--trial", type=int, required=True)
     adapter.add_argument("--output", type=Path, required=True)
+    recovery = commands.add_parser("recover", help="Verify fresh evidence after a completed rollback")
+    recovery.add_argument("--blocked-decision", type=Path, required=True)
+    recovery.add_argument("--blocked-evidence", type=Path, required=True)
+    recovery.add_argument("--rollback-target", type=Path, required=True, help="Trusted deployer rollback record")
+    recovery.add_argument("--evidence", type=Path, required=True)
+    recovery.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     if args.command == "adapt-host":
         return adapt_host(args)
+    if args.command == "recover":
+        return recover(args)
 
     try:
         policy = read_model(args.policy, Policy)
@@ -96,9 +135,7 @@ def main() -> int:
 
     try:
         decision = evaluate(policy, evidence, target)
-        report = {"evaluator_version": EVALUATOR_VERSION, **decision.model_dump(mode="json")}
-        payload = json.dumps(report, sort_keys=True, separators=(",", ":"))
-        write_json(args.output, payload)
+        write_report(args.output, decision)
     except OSError as exc:
         print(f"fleet-gate: could not write decision: {exc.strerror}", file=sys.stderr)
         return 3

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "release_id": "r1",
+  "rollback_id": "rollback-1",
+  "restored_id": "sha:base",
+  "completed_at": "2026-12-10T12:01:00Z"
+}

@@ -9,10 +9,10 @@ from typing import Annotated, Literal
 from pydantic import (
     AwareDatetime,
     BaseModel,
+    BeforeValidator,
     ConfigDict,
     Field,
     StringConstraints,
-    field_validator,
     model_validator,
 )
 
@@ -23,6 +23,17 @@ RFC3339_TIMESTAMP = re.compile(
     r"[0-9]{4}-[0-9]{2}-[0-9]{2}[Tt][0-9]{2}:[0-9]{2}:[0-9]{2}"
     r"(?:\.[0-9]+)?(?:[Zz]|[+-][0-9]{2}:[0-9]{2})"
 )
+
+
+def require_explicit_timezone(value: object) -> object:
+    if isinstance(value, datetime):
+        return value
+    if isinstance(value, str) and RFC3339_TIMESTAMP.fullmatch(value):
+        return value
+    raise ValueError("expected an RFC 3339 timestamp with an explicit time zone")
+
+
+Timestamp = Annotated[AwareDatetime, BeforeValidator(require_explicit_timezone)]
 
 
 class Contract(BaseModel):
@@ -47,21 +58,12 @@ class Measurement(Contract):
     artifact_id: Identifier
     workload_id: Identifier
     deadline_us: Annotated[int, Field(strict=True, gt=0)]
-    started_at: AwareDatetime
-    ended_at: AwareDatetime
+    started_at: Timestamp
+    ended_at: Timestamp
     closed: Annotated[bool, Field(strict=True)]
     scheduled: Annotated[int, Field(strict=True, ge=0)]
     completed: Annotated[int, Field(strict=True, ge=0)]
     late: Annotated[int, Field(strict=True, ge=0)]
-
-    @field_validator("started_at", "ended_at", mode="before")
-    @classmethod
-    def require_explicit_timezone(cls, value: object) -> object:
-        if isinstance(value, datetime):
-            return value
-        if isinstance(value, str) and RFC3339_TIMESTAMP.fullmatch(value):
-            return value
-        raise ValueError("expected an RFC 3339 timestamp with an explicit time zone")
 
     @model_validator(mode="after")
     def validate_measurement(self):
@@ -104,7 +106,7 @@ class Decision(Contract):
     evidence_sha256: str
 
 
-def _digest(model):
+def contract_digest(model: Contract) -> str:
     canonical = json.dumps(model.model_dump(mode="json"), sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
@@ -145,5 +147,5 @@ def evaluate(policy: Policy, evidence: Evidence, target: Target) -> Decision:
         baseline_scheduled=baseline.scheduled, candidate_scheduled=candidate.scheduled,
         baseline_misses=baseline.misses if baseline.closed else None,
         candidate_misses=candidate.misses if candidate.closed else None,
-        policy_sha256=_digest(policy), evidence_sha256=_digest(evidence),
+        policy_sha256=contract_digest(policy), evidence_sha256=contract_digest(evidence),
     )

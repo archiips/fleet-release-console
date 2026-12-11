@@ -82,5 +82,44 @@ Regenerate older reports to capture the collection windows and common deadline.
 The [external measurement example](../examples/release-gate/) shows the same
 evaluation flow from a workload-owned CSV summary.
 
+## Verify a rollback
+
+The deployer performs the rollback and independently records the completed
+operation. Supply a version 1 rollback target with `release_id`, a new
+`rollback_id`, `restored_id`, and RFC 3339 `completed_at`. The collector
+supplies version 1 recovery evidence with the same release and rollback IDs
+and a `measurement` containing the observed artifact, workload, window, and
+counts. Use the original full `evaluate` report and its corresponding
+evidence. Retain both in trusted storage. The redacted CI summary omits input
+fields required to reproduce the block.
+
+The gate reproduces the block using the report's policy and original evidence.
+It checks that the restored artifact matches the previously healthy baseline
+and that the closed recovery window began at or after rollback completion.
+Rollback completion must be at or after the end of both original windows.
+Use the same workload and deadline. The fresh population must meet the
+original policy's minimum count and baseline miss ceiling.
+
+From the repository root, try the checked-in regression and rollback fixtures:
+
+```sh
+fixtures=backend/tests/fixtures/gate
+out=$(mktemp -d)
+uv run --project backend --locked fleet-gate evaluate \
+  --policy "$fixtures/policy.json" --target "$fixtures/target.json" \
+  --evidence "$fixtures/evidence-regression.json" --output "$out/blocked.json"
+# Expected exit 1. The original release was blocked.
+uv run --project backend --locked fleet-gate recover \
+  --blocked-decision "$out/blocked.json" --blocked-evidence "$fixtures/evidence-regression.json" \
+  --rollback-target "$fixtures/rollback-target.json" --evidence "$fixtures/recovery-healthy.json" \
+  --output "$out/recovery.json"
+```
+
+The recovery command exits 0 for `recovered`, 1 for `failed`, 2 for
+`inconclusive`, and 3 for invalid input or evaluation error. A recovery report
+has `kind: recovery`, the blocked and rollback targets, and hashes of the blocked
+decision, recovery evidence, and policy. The original promotion decision remains
+blocked. Reserve recovery results for rollback verification.
+
 The [phased plan](plans/09-factory-release-gate.md) covers the CLI and CI
 integration. In CI, only an explicit pass for the expected target may promote.

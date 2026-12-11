@@ -56,7 +56,7 @@ Use the [sample caller and trial instructions](../../examples/release-gate/githu
 
 ## Phase 4 · Verify recovery and pilot with a real consumer
 
-- [ ] Define a separate recovery command or mode that links to the blocked release and a new rollback operation, verifies the previously healthy version is restored, and evaluates fresh measurements. The existing deployer performs the rollback. Keep failed or inconclusive recovery visible and independent of the blocked promotion.
+- [x] Define a [separate recovery command](../release-gate-contract.md#verify-a-rollback) that links to the blocked release and a new rollback operation, verifies the previously healthy version is restored, and evaluates fresh measurements. The existing deployer performs the rollback. Keep failed or inconclusive recovery visible and independent of the blocked promotion.
 - [ ] Use a real low-risk staging workload with an external operator. Document onboarding friction, configuration and retention needs, and how an operator investigates a block. Add a decision importer or read-only view to the existing console if it helps that pilot. Keep the demo and local rollout journeys usable.
 - **Exit gate:** Show one healthy promotion, one blocked candidate, one rollback with verified recovery, and one rollback with incomplete recovery evidence. A successful rollback command alone cannot count as verified recovery.
 
